@@ -31,23 +31,23 @@ import android.widget.TextView
  * green/orange/red quota bars.
  */
 class Ui(val activity: Activity) {
-    val dark: Boolean =
-        (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    // Nusantara Switcher: tema gelap hijau-teal + aksen emas selalu,
+    // sama seperti versi Windows (tidak ikut mode terang/gelap HP).
+    val dark: Boolean = true
 
-    val bg = if (dark) Color.parseColor("#101218") else Color.parseColor("#F4F5F8")
-    val card = if (dark) Color.parseColor("#1B1E29") else Color.WHITE
-    val text = if (dark) Color.parseColor("#F2F3F7") else Color.parseColor("#16181F")
-    val muted = if (dark) Color.parseColor("#9AA0B4") else Color.parseColor("#6B7186")
-    val line = if (dark) Color.parseColor("#2A2E3E") else Color.parseColor("#E3E6EE")
-    val accent = Color.parseColor("#2462EA")
+    val bg = Color.parseColor("#0E1512")
+    val card = Color.parseColor("#1A2821")
+    val text = Color.parseColor("#F7F1E3")
+    val muted = Color.parseColor("#A9BCAE")
+    val line = Color.parseColor("#2E4638")
+    val accent = Color.parseColor("#D4A017") // emas Nusantara
     val danger = Color.parseColor("#DC2626")
 
     // iOS AppTheme.heroGradient: SwiftUI .indigo -> .blue, top-leading to
     // bottom-trailing. Used for the dashboard summary card and icon tiles.
-    val heroStart = Color.parseColor("#5856D6")
-    val heroEnd = Color.parseColor("#007AFF")
-    val indigo = heroStart
+    val heroStart = Color.parseColor("#0F766E") // hijau-teal
+    val heroEnd = Color.parseColor("#D4A017") // emas
+    val indigo = Color.parseColor("#0F766E")
 
     /** Quota color by how much is LEFT (iOS AppTheme.quotaColor): red <= 10, orange <= 30, else green. */
     fun quotaColor(remainingPercent: Int): Int = when {
@@ -60,14 +60,14 @@ class Ui(val activity: Activity) {
      *  AppTheme.relativeText (RelativeDateTimeFormatter, short style). */
     fun relativeTime(millis: Long): String {
         val diff = System.currentTimeMillis() - millis
-        if (diff < 60_000) return "just now"
+        if (diff < 60_000) return "baru saja"
         val min = diff / 60_000
-        if (min < 60) return "$min min ago"
+        if (min < 60) return "$min mnt lalu"
         val hr = min / 60
-        if (hr < 24) return "$hr hr ago"
+        if (hr < 24) return "$hr jam lalu"
         val days = hr / 24
-        if (days == 1L) return "yesterday"
-        return "$days days ago"
+        if (days == 1L) return "kemarin"
+        return "$days hari lalu"
     }
 
     fun dp(v: Int): Int = (v * activity.resources.displayMetrics.density).toInt()
@@ -132,7 +132,7 @@ class Ui(val activity: Activity) {
             text = s; isAllCaps = false; textSize = 14f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             when {
-                primary -> { background = rounded(accent, 12); setTextColor(Color.WHITE) }
+                primary -> { background = rounded(accent, 12); setTextColor(Color.parseColor("#1A2821")) }
                 dangerBtn -> { background = rounded(card, 12, line); setTextColor(danger) }
                 else -> { background = rounded(card, 12, line); setTextColor(this@Ui.text) }
             }
@@ -144,7 +144,7 @@ class Ui(val activity: Activity) {
     fun chip(s: String, selected: Boolean, onClick: () -> Unit): Button = Button(activity).apply {
         text = s; isAllCaps = false; textSize = 13f
         background = if (selected) rounded(accent, 20) else rounded(card, 20, line)
-        setTextColor(if (selected) Color.WHITE else this@Ui.text)
+        setTextColor(if (selected) Color.parseColor("#1A2821") else this@Ui.text)
         setPadding(dp(12), dp(4), dp(12), dp(4))
         minHeight = dp(36); minimumHeight = dp(36)
         setOnClickListener { onClick() }

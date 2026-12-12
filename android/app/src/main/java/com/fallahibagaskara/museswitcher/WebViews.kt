@@ -199,7 +199,7 @@ class WebViewManager(
      * path for both the account's main view and any login popup (window.open).
      * The profile is bound FIRST, before settings/clients/scripts/any load,
      * and the accountId comes from the caller (the Client/Chrome that owns
-     * this view), never from a URL or a "current account" global — so a popup
+     * this view), never from a URL or a "akun saat ini" global — so a popup
      * can only ever share the profile of the account that opened it.
      */
     @SuppressLint("SetJavaScriptEnabled")
@@ -320,9 +320,9 @@ class WebViewManager(
 
     data class ImportReport(val accepted: Int, val rejected: List<String>, val expired: List<String>) {
         fun summary(): String {
-            val bits = mutableListOf("$accepted cookies accepted")
-            if (expired.isNotEmpty()) bits.add("${expired.size} already expired (${expired.joinToString(", ")})")
-            if (rejected.isNotEmpty()) bits.add("${rejected.size} rejected by WebView (${rejected.joinToString(", ")})")
+            val bits = mutableListOf("$accepted cookie diterima")
+            if (expired.isNotEmpty()) bits.add("${expired.size} sudah kedaluwarsa (${expired.joinToString(", ")})")
+            if (rejected.isNotEmpty()) bits.add("${rejected.size} ditolak WebView (${rejected.joinToString(", ")})")
             return bits.joinToString("; ") + "."
         }
     }

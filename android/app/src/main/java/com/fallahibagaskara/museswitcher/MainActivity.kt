@@ -135,7 +135,7 @@ class MainActivity : Activity() {
         }
         webViews.onRendererGone = { id ->
             if ((screen as? Screen.Account)?.id == id) {
-                toast("That account's page was reclaimed by Android. Reopening it…")
+                toast("Halaman akun itu diambil alih Android. Membukanya lagi…")
                 show(Screen.Account(id))
             }
         }
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
         webViews.onPopupClosed = { accountId, popup -> hidePopup(accountId, popup) }
         webViews.onHostChanged = { accountId, view, host ->
             if (view === activePopupView) {
-                popupHostLabel?.text = host?.let { "Sign in \u00b7 $it" } ?: "Sign in"
+                popupHostLabel?.text = host?.let { "Login \u00b7 $it" } ?: "Login"
             } else if (accountId == accountHostAccountId) {
                 accountHostLabel?.text = host ?: ""
             }
@@ -190,29 +190,29 @@ class MainActivity : Activity() {
 
     private fun blockingScreen(): View {
         val pkg = WebViewCompat.getCurrentWebViewPackage(this)
-        val version = pkg?.versionName ?: "unknown"
-        val name = pkg?.packageName ?: "unknown"
+        val version = pkg?.versionName ?: "tidak diketahui"
+        val name = pkg?.packageName ?: "tidak diketahui"
         return ui.page(
             ui.spacer(48),
-            ui.title("WebView update needed"),
+            ui.title("WebView perlu diperbarui"),
             ui.spacer(14),
             ui.label(
-                "Muse Switcher keeps every account in its own isolated browser " +
-                    "profile, which needs the Multi-Profile API in a current " +
-                    "Android System WebView. This device's WebView does not " +
-                    "support it, and the app will not fall back to swapping " +
-                    "cookies — that is exactly how logins get mixed up."
+                "Nusantara Switcher menyimpan tiap akun di profil browser " +
+                    "terisolasi sendiri, yang butuh Multi-Profile API di " +
+                    "Android System WebView versi terkini. WebView perangkat ini tidak " +
+                    "mendukungnya, dan aplikasi tidak akan beralih ke tukar-menukar " +
+                    "cookie — justru begitu login bisa tertukar."
             ),
             ui.spacer(14),
             ui.cardView(ui.column(
-                ui.mutedLabel("Current WebView package"),
+                ui.mutedLabel("Paket WebView saat ini"),
                 ui.label(name, 15f, ui.text, true),
                 ui.spacer(6),
-                ui.mutedLabel("Version"),
+                ui.mutedLabel("Versi"),
                 ui.label(version, 15f, ui.text, true)
             )),
             ui.spacer(18),
-            ui.button("Update Android System WebView", primary = true) {
+            ui.button("Perbarui Android System WebView", primary = true) {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW,
                         Uri.parse("market://details?id=com.google.android.webview")))
@@ -220,15 +220,15 @@ class MainActivity : Activity() {
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW,
                             Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")))
-                    } catch (e2: Exception) { toast("No store or browser found on this device.") }
+                    } catch (e2: Exception) { toast("Tidak ada toko aplikasi atau browser di perangkat ini.") }
                 }
             },
             ui.spacer(12),
             ui.mutedLabel(
-                "On some phones WebView comes from Chrome instead — update Chrome " +
-                    "if the store says WebView is already current. Emulators need a " +
-                    "recent Google APIs / Play system image; old images ship an old " +
-                    "WebView. Then reopen Muse Switcher."
+                "Di sebagian HP, WebView berasal dari Chrome — perbarui Chrome " +
+                    "bila toko bilang WebView sudah terkini. Emulator butuh " +
+                    "image sistem Google APIs / Play yang baru; image lama membawa " +
+                    "WebView lama. Lalu buka lagi Nusantara Switcher."
             )
         )
     }
@@ -302,10 +302,10 @@ class MainActivity : Activity() {
             setBackgroundColor(ui.card)
             setPadding(ui.dp(10), ui.dp(8), ui.dp(10), ui.dp(8))
         }
-        val hostLabel = ui.label("Sign in", 16f, ui.text, true)
+        val hostLabel = ui.label("Login", 16f, ui.text, true)
         popupHostLabel = hostLabel
         bar.addView(hostLabel, ui.lp(0, weight = 1f))
-        bar.addView(ui.button("Close") { webViews.closePopup(accountId) }, ui.lp(ui.wrap))
+        bar.addView(ui.button("Tutup") { webViews.closePopup(accountId) }, ui.lp(ui.wrap))
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -335,7 +335,7 @@ class MainActivity : Activity() {
 
     private fun confirm(title: String, message: String, action: String, onYes: () -> Unit) {
         AlertDialog.Builder(this).setTitle(title).setMessage(message)
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("Batal", null)
             .setPositiveButton(action) { _, _ -> onYes() }
             .show()
     }
@@ -343,7 +343,7 @@ class MainActivity : Activity() {
     private fun header(title: String, back: (() -> Unit)? = null): View {
         val row = ui.row()
         if (back != null) {
-            row.addView(ui.button("‹ Back") { back() }, ui.lp(ui.wrap, end = 10))
+            row.addView(ui.button("‹ Kembali") { back() }, ui.lp(ui.wrap, end = 10))
         }
         row.addView(ui.title(title, 21f), ui.lp(0, weight = 1f))
         return row
@@ -355,13 +355,13 @@ class MainActivity : Activity() {
         val snap = store.quota[acc.id]
         val col = ui.column()
         if (snap == null) {
-            // iOS quotaSection, unchecked: tinted box, "Open to check quota · last opened …".
+            // iOS quotaSection, unchecked: tinted box, "Buka untuk memeriksa kuota · terakhir dibuka …".
             val box = ui.row()
             box.background = ui.rounded(ui.line, 12)
             box.setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10))
             box.addView(ui.mutedLabel("◉", 15f))
-            val text = if (webViews.quota.isRefreshing(acc.id)) "Checking quota…"
-            else "Open to check quota" + (acc.lastOpenedAt?.let { " · last opened " + ui.relativeTime(it) } ?: "")
+            val text = if (webViews.quota.isRefreshing(acc.id)) "Memeriksa kuota…"
+            else "Buka untuk memeriksa kuota" + (acc.lastOpenedAt?.let { " · terakhir dibuka " + ui.relativeTime(it) } ?: "")
             box.addView(ui.mutedLabel(text, 15f), ui.lp(0, weight = 1f, start = 8))
             col.addView(box)
             return col
@@ -371,9 +371,9 @@ class MainActivity : Activity() {
         fun addRow(label: String?, value: String?, sub: String?, remaining: Int?) {
             if (label == null && value == null) return
             val r = ui.row()
-            r.addView(ui.label(label ?: "Quota", 15f, ui.text, true), ui.lp(0, weight = 1f))
+            r.addView(ui.label(label ?: "Kuota", 15f, ui.text, true), ui.lp(0, weight = 1f))
             if (remaining != null) {
-                r.addView(ui.label("$remaining% left", 15f, ui.quotaColor(remaining), true))
+                r.addView(ui.label("$remaining% tersisa", 15f, ui.quotaColor(remaining), true))
             } else if (!value.isNullOrEmpty()) {
                 r.addView(ui.label(value, 15f, ui.text, true))
             }
@@ -393,8 +393,8 @@ class MainActivity : Activity() {
         addRow(snap.planLabel, snap.planValue, snap.planSubtext, snap.planRemainingPercent)
         addRow(snap.extraLabel, snap.extraValue, snap.extraSubtext, snap.extraRemainingPercent)
         col.addView(ui.mutedLabel(
-            "◷ " + (if (webViews.quota.isRefreshing(acc.id)) "Refreshing… · " else "") +
-                "Checked " + ui.relativeTime(snap.checkedAt), 12f
+            "◷ " + (if (webViews.quota.isRefreshing(acc.id)) "Memuat ulang… · " else "") +
+                Diperiksa " + ui.relativeTime(snap.checkedAt), 12f
         ))
         return col
     }
@@ -403,7 +403,7 @@ class MainActivity : Activity() {
         val col = ui.column()
         // iOS navigation title + "+" toolbar button.
         val titleRow = ui.row()
-        titleRow.addView(ui.title("Muse Switcher", 27f), ui.lp(0, weight = 1f))
+        titleRow.addView(ui.title("Nusantara Switcher", 27f), ui.lp(0, weight = 1f))
         titleRow.addView(ui.button("+", primary = true) { show(Screen.AddAccount) }, ui.lp(ui.wrap))
         col.addView(titleRow)
         col.addView(ui.spacer(16))
@@ -414,17 +414,17 @@ class MainActivity : Activity() {
             empty.gravity = Gravity.CENTER_HORIZONTAL
             empty.addView(ui.gradientTile("👥", 84, 34f, 42))
             empty.addView(ui.spacer(16))
-            empty.addView(ui.label("No accounts yet", 20f, ui.text, true))
+            empty.addView(ui.label("Belum ada akun", 20f, ui.text, true))
             empty.addView(ui.spacer(6))
             val desc = ui.mutedLabel(
-                "Add your first Muse account and switch between accounts without logging in again. " +
-                    "Each one keeps its own isolated session, with the real desktop muse.ai.", 15f)
+                "Tambahkan akun Muse pertamamu dan berpindah antar akun tanpa login lagi. " +
+                    "Tiap akun menyimpan sesinya sendiri yang terisolasi, dengan muse.ai desktop asli.", 15f)
             desc.gravity = Gravity.CENTER
             empty.addView(desc)
             empty.addView(ui.spacer(16))
-            empty.addView(ui.button("+ Add account", primary = true) { show(Screen.AddAccount) }, ui.lp(ui.match))
+            empty.addView(ui.button("+ Tambah akun", primary = true) { show(Screen.AddAccount) }, ui.lp(ui.match))
             empty.addView(ui.spacer(8))
-            empty.addView(ui.textButton("Import a backup instead") { pickImportFile() })
+            empty.addView(ui.textButton("Impor cadangan saja") { pickImportFile() })
             col.addView(ui.cardView(empty))
             col.addView(ui.spacer(24))
         } else {
@@ -433,15 +433,15 @@ class MainActivity : Activity() {
             val heroInner = ui.column()
             val headRow = ui.row()
             val headCol = ui.column()
-            headCol.addView(ui.whiteLabel(if (n == 1) "1 account" else "$n accounts", 20f, bold = true))
+            headCol.addView(ui.whiteLabel(if (n == 1) "1 akun" else "$n akun", 20f, bold = true))
             headCol.addView(ui.spacer(2))
             val loggedIn = store.accounts.count { it.cookies.isNotEmpty() }
             val checked = store.accounts.count { store.quota[it.id] != null }
-            headCol.addView(ui.whiteLabel("$loggedIn logged in · $checked quota checked", 15f, alpha = 217))
+            headCol.addView(ui.whiteLabel("$loggedIn sudah login · $checked kuota diperiksa", 15f, alpha = 217))
             headRow.addView(headCol, ui.lp(0, weight = 1f))
             if (webViews.liveIds().isNotEmpty()) {
                 val refreshing = store.accounts.any { webViews.quota.isRefreshing(it.id) }
-                val pill = ui.ghostPillButton(if (refreshing) "↻ Refreshing…" else "↻ Quota") { refreshLiveQuota() }
+                val pill = ui.ghostPillButton(if (refreshing) "↻ Memuat ulang…" else "↻ Kuota") { refreshLiveQuota() }
                 if (refreshing) { pill.isEnabled = false; pill.alpha = 0.6f }
                 headRow.addView(pill)
             }
@@ -456,30 +456,30 @@ class MainActivity : Activity() {
                 val r = ui.row()
                 r.addView(ui.ghostCircle("⚡", 36, 16f))
                 val bestCol = ui.column()
-                bestCol.addView(ui.whiteLabel("Most quota left", 12f, alpha = 217, bold = true))
+                bestCol.addView(ui.whiteLabel("Kuota tersisa terbanyak", 12f, alpha = 217, bold = true))
                 bestCol.addView(ui.spacer(1))
-                bestCol.addView(ui.whiteLabel("${best.first.name} — ${best.second}% left", 17f, bold = true))
+                bestCol.addView(ui.whiteLabel("${best.first.name} — ${best.second}% tersisa", 17f, bold = true))
                 r.addView(bestCol, ui.lp(0, weight = 1f, start = 12))
-                r.addView(ui.whitePillButton("Open") { show(Screen.Account(best.first.id)) })
+                r.addView(ui.whitePillButton("Buka") { show(Screen.Account(best.first.id)) })
                 heroInner.addView(r)
             } else {
                 val r = ui.row()
                 r.addView(ui.whiteLabel("◉", 15f, alpha = 230))
                 r.addView(ui.whiteLabel(
-                    "Open an account and its quota will show up here.", 15f, alpha = 230),
+                    "Buka satu akun dan kuotanya akan tampil di sini.", 15f, alpha = 230),
                     ui.lp(0, weight = 1f, start = 8))
                 heroInner.addView(r)
             }
             col.addView(ui.heroCard(heroInner))
             col.addView(ui.spacer(24))
 
-            // ---- Group Chats card (iOS DashboardView.groupChatsCard) ----
+            // ---- Chat Grup card (iOS DashboardView.groupChatsCard) ----
             val gcInner = ui.row()
             gcInner.addView(ui.gradientTile("👥", 52, 22f))
             val gcCol = ui.column()
-            gcCol.addView(ui.label("Group Chats", 17f, ui.text, true))
+            gcCol.addView(ui.label("Chat Grup", 17f, ui.text, true))
             gcCol.addView(ui.spacer(2))
-            gcCol.addView(ui.mutedLabel("Your groups, with @mentions, roles, review and A2A relay.", 15f))
+            gcCol.addView(ui.mutedLabel("Grup-grupmu, dengan @mention, peran, tinjauan, dan estafet A2A.", 15f))
             gcInner.addView(gcCol, ui.lp(0, weight = 1f, start = 14))
             gcInner.addView(ui.label("›", 22f, ui.muted))
             col.addView(ui.cardView(gcInner) { show(Screen.Groups) })
@@ -487,7 +487,7 @@ class MainActivity : Activity() {
 
             // ---- Accounts header (iOS DashboardView.accountsSection) ----
             val accHead = ui.row()
-            accHead.addView(ui.label("Accounts", 17f, ui.text, true))
+            accHead.addView(ui.label("Akun", 17f, ui.text, true))
             accHead.addView(ui.countPill("$n"), ui.lp(ui.wrap, start = 8))
             // Height must be an explicit 0, never WRAP_CONTENT: spacer() is a
             // plain View, and a plain View measured AT_MOST takes the whole
@@ -499,7 +499,7 @@ class MainActivity : Activity() {
             // accounts the content exceeded the viewport, no remeasure
             // happened, and the cards appeared — the reported bug.
             accHead.addView(ui.spacer(0), ui.lp(0, 0, weight = 1f))
-            accHead.addView(ui.textButton("Manage") { manageSelected.clear(); show(Screen.Manage) })
+            accHead.addView(ui.textButton("Kelola") { manageSelected.clear(); show(Screen.Manage) })
             col.addView(accHead)
             col.addView(ui.spacer(12))
 
@@ -510,7 +510,7 @@ class MainActivity : Activity() {
                 val names = ui.column()
                 names.addView(ui.label(acc.name, 17f, ui.text, true))
                 names.addView(ui.mutedLabel(
-                    acc.email ?: if (acc.cookies.isNotEmpty()) "Logged in" else "Not logged in", 15f))
+                    acc.email ?: if (acc.cookies.isNotEmpty()) "Sudah login" else "Belum login", 15f))
                 r.addView(names, ui.lp(0, weight = 1f, start = 12))
                 if (webViews.quota.isRefreshing(acc.id)) {
                     r.addView(ui.mutedLabel("…", 17f))
@@ -527,23 +527,23 @@ class MainActivity : Activity() {
 
         // ---- Backup (iOS DashboardView.backupSection; Android's dialog covers export + import) ----
         col.addView(ui.spacer(12))
-        col.addView(ui.label("Backup", 17f, ui.text, true))
+        col.addView(ui.label("Cadangan", 17f, ui.text, true))
         col.addView(ui.spacer(12))
         val bkInner = ui.row()
-        bkInner.addView(ui.colorTile("⇪", "#007AFF", 36, 18f, 9))
+        bkInner.addView(ui.colorTile("⇪", "#0F766E", 36, 18f, 9))
         val bkCol = ui.column()
-        bkCol.addView(ui.label("Export / Import backup", 15f, ui.text, true))
-        bkCol.addView(ui.mutedLabel("Plain cookies backup (JSON)", 12f))
+        bkCol.addView(ui.label("Ekspor / Impor cadangan", 15f, ui.text, true))
+        bkCol.addView(ui.mutedLabel("Cadangan cookie polos (JSON)", 12f))
         bkInner.addView(bkCol, ui.lp(0, weight = 1f, start = 12))
         bkInner.addView(ui.label("›", 22f, ui.muted))
         col.addView(ui.cardView(bkInner) { backupMenu() })
         col.addView(ui.spacer(8))
         col.addView(ui.mutedLabel(
-            "The backup file is unprotected — treat it like a password. It uses the same format as the Mac app, " +
-                "so you can move accounts between devices.", 12f))
+            "File cadangan tidak terlindungi — perlakukan seperti password. Formatnya sama dengan aplikasi Mac, " +
+                "jadi kamu bisa memindahkan akun antar perangkat.", 12f))
 
         col.addView(ui.spacer(12))
-        col.addView(ui.mutedLabel("Muse Switcher 1.7.5 · Android", 11f))
+        col.addView(ui.mutedLabel("Nusantara Switcher 1.7.5 · Android", 11f))
         val page = ui.column(col)
         page.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(32))
         return ui.scroll(page)
@@ -553,7 +553,7 @@ class MainActivity : Activity() {
         // Only live WebViews, like iOS: the dashboard never opens pages itself.
         val live = webViews.liveIds()
         if (live.isEmpty()) {
-            toast("No account page is open yet. Open an account once and its quota fills in.")
+            toast("Belum ada halaman akun yang terbuka. Buka satu akun sekali dan kuotanya terisi.")
             return
         }
         for (id in live) webViews.existing(id)?.let { webViews.quota.refresh(id, it, force = true) }
@@ -580,7 +580,7 @@ class MainActivity : Activity() {
         bar.addView(ui.chip(pillText, true) { quickSwitch(acc.id) }, ui.lp(0, weight = 1f, end = 8))
         bar.addView(ui.button("↻") {
             webViews.quota.refresh(acc.id, view, force = true)
-            toast("Checking quota…")
+            toast("Memeriksa kuota…")
         }, ui.lp(ui.wrap, end = 8))
         bar.addView(ui.button("⌂") { view.loadUrl(WebViewManager.MUSE_URL) }, ui.lp(ui.wrap))
 
@@ -604,40 +604,40 @@ class MainActivity : Activity() {
 
     private fun quickSwitch(currentId: String) {
         val names = store.accounts.map { acc ->
-            val q = store.quota[acc.id]?.planRemainingPercent?.let { " · $it% left" } ?: ""
+            val q = store.quota[acc.id]?.planRemainingPercent?.let { " · $it% tersisa" } ?: ""
             (if (acc.id == currentId) "● " else "") + acc.name + q
         }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("Switch account")
+        AlertDialog.Builder(this).setTitle("Ganti akun")
             .setItems(names) { _, which -> show(Screen.Account(store.accounts[which].id)) }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Batal", null).show()
     }
 
     // ---- Add account ----
 
     private fun addAccountScreen(): View {
-        val nameInput = ui.input("Account name (e.g. Main, Work 2)")
-        val emailInput = ui.input("Email (optional, only a label)")
-        val cookieInput = ui.input("Paste cookies…", multiline = true, minLines = 5)
+        val nameInput = ui.input("Nama akun (mis. Utama, Kerja 2)")
+        val emailInput = ui.input("Email (opsional, hanya label)")
+        val cookieInput = ui.input("Tempel cookie…", multiline = true, minLines = 5)
 
         fun named(): String? {
             val n = nameInput.text.toString().trim()
-            if (n.isEmpty()) { toast("Give the account a name first."); return null }
+            if (n.isEmpty()) { toast("Beri nama akunnya dulu."); return null }
             if (store.accounts.any { it.name.equals(n, true) }) {
-                toast("An account with that name already exists."); return null
+                toast("Akun dengan nama itu sudah ada."); return null
             }
             return n
         }
 
         val col = ui.column()
-        col.addView(header("Add account") { show(Screen.Dashboard) })
+        col.addView(header("Tambah akun") { show(Screen.Dashboard) })
         col.addView(ui.spacer(16))
         col.addView(nameInput); col.addView(ui.spacer(10)); col.addView(emailInput)
         col.addView(ui.spacer(20))
-        col.addView(ui.label("Sign in here", 16f, ui.text, true))
+        col.addView(ui.label("Login di sini", 16f, ui.text, true))
         col.addView(ui.spacer(6))
-        col.addView(ui.mutedLabel("After creating the account, muse.ai opens in its own isolated view. Sign in once — your session is saved automatically."))
+        col.addView(ui.mutedLabel("Setelah akun dibuat, muse.ai terbuka di tampilannya sendiri yang terisolasi. Login sekali — sesimu tersimpan otomatis."))
         col.addView(ui.spacer(10))
-        col.addView(ui.button("Create and sign in", primary = true) {
+        col.addView(ui.button("Buat dan login", primary = true) {
             val n = named() ?: return@button
             val acc = MuseAccount(
                 name = n, email = emailInput.text.toString().trim().ifEmpty { null },
@@ -651,29 +651,29 @@ class MainActivity : Activity() {
             show(Screen.Account(acc.id))
         })
         col.addView(ui.spacer(24))
-        col.addView(ui.label("Or import cookies", 16f, ui.text, true))
+        col.addView(ui.label("Atau impor cookie", 16f, ui.text, true))
         col.addView(ui.spacer(6))
-        col.addView(ui.mutedLabel("JSON array, Netscape cookies.txt, or a raw name=value; header. Cookies are your login — never send them to anyone."))
+        col.addView(ui.mutedLabel("Array JSON, Netscape cookies.txt, atau header mentah name=value;. Cookie adalah login-mu — jangan pernah kirim ke siapa pun."))
         col.addView(ui.spacer(10))
         col.addView(cookieInput)
         col.addView(ui.spacer(10))
-        col.addView(ui.button("Import cookies", primary = true) {
+        col.addView(ui.button("Impor cookie", primary = true) {
             val n = named() ?: return@button
             val cookies = CookieLogic.parseCookieInput(cookieInput.text.toString())
             if (cookies.isEmpty()) {
-                alert("No cookies found",
-                    "That text did not contain cookies in JSON, Netscape, or raw header form. The tutorial shows exactly what to copy.")
+                alert("Cookie tidak ditemukan",
+                    "Teks itu tidak berisi cookie dalam bentuk JSON, Netscape, atau header mentah. Tutorialnya menunjukkan persis yang harus disalin.")
                 return@button
             }
             createImportedAccount(n, emailInput.text.toString().trim().ifEmpty { null }, cookies)
         })
         col.addView(ui.spacer(10))
         val r = ui.row()
-        r.addView(ui.button("Choose a file…") { pickImportFile() }, ui.lp(0, weight = 1f, end = 8))
-        r.addView(ui.button("How do I get cookies?") { show(Screen.Tutorial) }, ui.lp(0, weight = 1f))
+        r.addView(ui.button("Pilih file…") { pickImportFile() }, ui.lp(0, weight = 1f, end = 8))
+        r.addView(ui.button("Bagaimana cara dapat cookie?") { show(Screen.Tutorial) }, ui.lp(0, weight = 1f))
         col.addView(r)
         col.addView(ui.spacer(10))
-        col.addView(ui.mutedLabel("A file can be a Muse Switcher plain backup (all accounts, duplicates skipped) or one account's cookies."))
+        col.addView(ui.mutedLabel("File bisa berupa cadangan polos Nusantara Switcher (semua akun, duplikat dilewati) atau cookie satu akun."))
         val page = ui.column(col)
         page.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(32))
         return ui.scroll(page)
@@ -688,9 +688,9 @@ class MainActivity : Activity() {
         store.accounts.add(acc); store.saveAccounts()
         scope.launch {
             val report = webViews.importCookies(acc.id, cookies)
-            alert("Account added", report.summary() +
-                if (report.accepted == 0) "\n\nNothing usable was imported — the cookies may be expired. Copy fresh ones or sign in here once."
-                else "\n\nOpening the account now.")
+            alert("Akun ditambahkan", report.summary() +
+                if (report.accepted == 0) "\n\nTidak ada yang bisa dipakai dari impor — cookie-nya mungkin kedaluwarsa. Salin yang baru atau login di sini sekali."
+                else "\n\nMembuka akunnya sekarang.")
             if (report.accepted > 0) show(Screen.Account(acc.id)) else show(Screen.Dashboard)
         }
     }
@@ -699,22 +699,22 @@ class MainActivity : Activity() {
 
     private fun manageScreen(): View {
         val col = ui.column()
-        col.addView(header("Manage accounts") { show(Screen.Dashboard) })
+        col.addView(header("Kelola akun") { show(Screen.Dashboard) })
         col.addView(ui.spacer(8))
-        col.addView(ui.mutedLabel("Rename, move accounts up or down, or tick several and delete them together. Deleting wipes that account's isolated profile on this phone; the Muse account itself is untouched."))
+        col.addView(ui.mutedLabel("Ganti nama, geser akun naik atau turun, atau centang beberapa lalu hapus bersama. Menghapus membersihkan profil terisolasi akun itu di HP ini; akun Muse-nya sendiri tidak tersentuh."))
         col.addView(ui.spacer(14))
         val top = ui.row()
-        top.addView(ui.button(if (manageSelected.size == store.accounts.size && store.accounts.isNotEmpty()) "Select none" else "Select all") {
+        top.addView(ui.button(if (manageSelected.size == store.accounts.size && store.accounts.isNotEmpty()) "Batalkan pilihan" else "Pilih semua") {
             manageSelected = if (manageSelected.size == store.accounts.size) mutableSetOf()
             else store.accounts.map { it.id }.toMutableSet()
             show(Screen.Manage)
         }, ui.lp(0, weight = 1f, end = 8))
-        top.addView(ui.button("Delete selected (${manageSelected.size})", dangerBtn = true) {
-            if (manageSelected.isEmpty()) { toast("Tick at least one account first."); return@button }
+        top.addView(ui.button("Hapus terpilih (${manageSelected.size})", dangerBtn = true) {
+            if (manageSelected.isEmpty()) { toast("Centang minimal satu akun dulu."); return@button }
             val names = store.accounts.filter { it.id in manageSelected }.joinToString(", ") { it.name }
-            confirm("Delete ${manageSelected.size} account(s)?",
-                "$names\n\nTheir saved sessions on this phone are wiped. The Muse accounts and chats themselves stay. This cannot be undone.",
-                "Delete") { deleteAccounts(manageSelected.toSet()) }
+            confirm("Hapus ${manageSelected.size} akun?",
+                "$names\n\nSesi tersimpan mereka di HP ini dibersihkan. Akun Muse dan chat-nya tetap ada. Ini tidak bisa dibatalkan.",
+                "Hapus") { deleteAccounts(manageSelected.toSet()) }
         }, ui.lp(0, weight = 1f))
         col.addView(top)
         col.addView(ui.spacer(14))
@@ -734,17 +734,17 @@ class MainActivity : Activity() {
             inner.addView(r)
             inner.addView(ui.spacer(8))
             val r2 = ui.row()
-            r2.addView(ui.button("Rename") { renameAccount(acc) }, ui.lp(0, weight = 1f, end = 8))
-            r2.addView(ui.button("Delete", dangerBtn = true) {
-                confirm("Delete ${acc.name}?",
-                    "Its saved session on this phone is wiped. The Muse account itself stays.",
-                    "Delete") { deleteAccounts(setOf(acc.id)) }
+            r2.addView(ui.button("Ganti nama") { renameAccount(acc) }, ui.lp(0, weight = 1f, end = 8))
+            r2.addView(ui.button("Hapus", dangerBtn = true) {
+                confirm("Hapus ${acc.name}?",
+                    "Sesi tersimpannya di HP ini dibersihkan. Akun Muse-nya sendiri tetap ada.",
+                    "Hapus") { deleteAccounts(setOf(acc.id)) }
             }, ui.lp(0, weight = 1f))
             inner.addView(r2)
             col.addView(ui.cardView(inner))
             col.addView(ui.spacer(10))
         }
-        if (store.accounts.isEmpty()) col.addView(ui.mutedLabel("No accounts yet."))
+        if (store.accounts.isEmpty()) col.addView(ui.mutedLabel("Belum ada akun."))
         val page = ui.column(col)
         page.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(32))
         return ui.scroll(page)
@@ -760,13 +760,13 @@ class MainActivity : Activity() {
     }
 
     private fun renameAccount(acc: MuseAccount) {
-        val input = ui.input("Name", acc.name)
-        val email = ui.input("Email (optional)", acc.email ?: "")
+        val input = ui.input("Nama", acc.name)
+        val email = ui.input("Email (opsional)", acc.email ?: "")
         val box = ui.column(input, ui.spacer(10), email)
         box.setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(4))
-        AlertDialog.Builder(this).setTitle("Rename account").setView(box)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save") { _, _ ->
+        AlertDialog.Builder(this).setTitle("Ganti nama akun").setView(box)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Simpan") { _, _ ->
                 val n = input.text.toString().trim()
                 if (n.isNotEmpty()) {
                     acc.name = n
@@ -785,22 +785,22 @@ class MainActivity : Activity() {
         // skips accounts that no longer exist and transcripts keep names.
         manageSelected.removeAll(ids)
         store.saveAccounts()
-        toast("Deleted. Profile data finishes clearing at next app start.")
+        toast("Terhapus. Data profil selesai dibersihkan saat aplikasi dibuka lagi.")
         show(Screen.Manage)
     }
 
     // ---- Backup / files ----
 
     private fun backupMenu() {
-        AlertDialog.Builder(this).setTitle("Plain cookies backup (JSON)")
-            .setMessage("The same format as the Mac and iOS apps. Treat the file like a password: whoever holds it is logged in.")
-            .setPositiveButton("Export all") { _, _ -> exportBackup() }
-            .setNeutralButton("Import file…") { _, _ -> pickImportFile() }
-            .setNegativeButton("Cancel", null).show()
+        AlertDialog.Builder(this).setTitle("Cadangan cookie polos (JSON)")
+            .setMessage("Format yang sama dengan aplikasi Mac dan iOS. Perlakukan file-nya seperti password: siapa pun yang memegangnya bisa masuk.")
+            .setPositiveButton("Ekspor semua") { _, _ -> exportBackup() }
+            .setNeutralButton("Impor file…") { _, _ -> pickImportFile() }
+            .setNegativeButton("Batal", null).show()
     }
 
     private fun exportBackup() {
-        if (store.accounts.isEmpty()) { toast("No accounts to export yet."); return }
+        if (store.accounts.isEmpty()) { toast("Belum ada akun untuk diekspor."); return }
         var live = 0
         for (acc in store.accounts) if (webViews.syncMirror(acc.id)) live++
         pendingExport = CookieLogic.exportBackup(store.accounts)
@@ -808,12 +808,12 @@ class MainActivity : Activity() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "muse-switcher-cookies-$stamp.json")
+            putExtra(Intent.EXTRA_TITLE, "nusantara-switcher-cookies-$stamp.json")
         }
-        toast(if (live > 0) "Read live cookies for $live account(s)."
-              else "WebView gave no live cookies; exporting the saved mirror.")
+        toast(if (live > 0) "Membaca cookie langsung untuk $live akun."
+              else "WebView tidak memberi cookie langsung; mengekspor salinan tersimpan.")
         try { startActivityForResult(intent, REQ_EXPORT_FILE) }
-        catch (e: Exception) { toast("No file picker on this device.") }
+        catch (e: Exception) { toast("Tidak ada pemilih file di perangkat ini.") }
     }
 
     private fun pickImportFile() {
@@ -822,7 +822,7 @@ class MainActivity : Activity() {
             type = "*/*"
         }
         try { startActivityForResult(intent, REQ_IMPORT_FILE) }
-        catch (e: Exception) { toast("No file picker on this device.") }
+        catch (e: Exception) { toast("Tidak ada pemilih file di perangkat ini.") }
     }
 
     private fun handleImportedText(text: String) {
@@ -830,8 +830,8 @@ class MainActivity : Activity() {
         if (trimmed.startsWith("{")) {
             val result = CookieLogic.importBackup(trimmed, store.accounts)
             if (!result.valid) {
-                alert("Not a backup file",
-                    "That JSON has no accounts list. A Muse Switcher plain backup, or one account's cookies, works here. The encrypted .musebackup file does not.")
+                alert("Bukan file cadangan",
+                    "JSON itu tidak punya daftar akun. Cadangan polos Nusantara Switcher, atau cookie satu akun, bisa dipakai di sini. File .musebackup terenkripsi tidak bisa.")
                 return
             }
             store.accounts.addAll(result.added); store.saveAccounts()
@@ -841,29 +841,29 @@ class MainActivity : Activity() {
                     val r = webViews.importCookies(acc.id, acc.cookies)
                     accepted += r.accepted; expired += r.expired.size; rejected += r.rejected.size
                 }
-                alert("Backup imported",
-                    "${result.added.size} account(s) added, ${result.skipped} duplicate(s) skipped. " +
-                        "$accepted cookies accepted, $expired already expired, $rejected rejected by WebView.")
+                alert("Cadangan terimpor",
+                    "${result.added.size} akun ditambahkan, ${result.skipped} duplikat dilewati. " +
+                        "$accepted cookie diterima, $expired sudah kedaluwarsa, $rejected ditolak WebView.")
                 show(Screen.Dashboard)
             }
             return
         }
         val cookies = CookieLogic.parseCookieInput(trimmed)
         if (cookies.isEmpty()) {
-            alert("No cookies found", "That file did not contain cookies in JSON, Netscape, or raw header form.")
+            alert("Cookie tidak ditemukan", "File itu tidak berisi cookie dalam bentuk JSON, Netscape, atau header mentah.")
             return
         }
-        val input = ui.input("Account name")
+        val input = ui.input("Nama akun")
         val box = ui.column(input)
         box.setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(4))
-        AlertDialog.Builder(this).setTitle("Name this account")
-            .setMessage("${cookies.size} cookies found in the file.")
+        AlertDialog.Builder(this).setTitle("Beri nama akun ini")
+            .setMessage("${cookies.size} cookie ditemukan di file.")
             .setView(box)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Import") { _, _ ->
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Impor") { _, _ ->
                 val n = input.text.toString().trim()
                 if (n.isEmpty() || store.accounts.any { it.name.equals(n, true) }) {
-                    toast("That name is empty or already used.")
+                    toast("Nama itu kosong atau sudah dipakai.")
                 } else createImportedAccount(n, null, cookies)
             }.show()
     }
@@ -891,7 +891,7 @@ class MainActivity : Activity() {
                 val text = try {
                     contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                 } catch (e: Exception) { null }
-                if (text.isNullOrEmpty()) toast("That file could not be read.") else handleImportedText(text)
+                if (text.isNullOrEmpty()) toast("File itu tidak bisa dibaca.") else handleImportedText(text)
             }
             REQ_EXPORT_FILE -> {
                 val uri = data?.data; val text = pendingExport
@@ -899,8 +899,8 @@ class MainActivity : Activity() {
                 if (resultCode != RESULT_OK || uri == null || text == null) return
                 try {
                     contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                    toast("Backup saved. Keep it like a password, delete copies you do not need.")
-                } catch (e: Exception) { toast("The backup could not be written.") }
+                    toast("Cadangan tersimpan. Jaga seperti password, hapus salinan yang tidak perlu.")
+                } catch (e: Exception) { toast("Cadangan tidak bisa ditulis.") }
             }
             REQ_WEB_FILE -> {
                 val callback = webFileCallback; webFileCallback = null
@@ -927,49 +927,49 @@ class MainActivity : Activity() {
         fun note(s: String) {
             col.addView(ui.cardView(ui.label(s, 13f, ui.muted))); col.addView(ui.spacer(8))
         }
-        col.addView(header("How to get cookies") { show(Screen.AddAccount) })
+        col.addView(header("Cara mendapatkan cookie") { show(Screen.AddAccount) })
         col.addView(ui.spacer(10))
-        col.addView(ui.mutedLabel("Cookies are what keep you logged in. Copy them from a place where the account already works, paste them here once, and this phone is logged in too. Signing in directly in the app also works and needs none of this."))
+        col.addView(ui.mutedLabel("Cookie yang membuatmu tetap login. Salin dari tempat akun itu sudah jalan, tempel di sini sekali, dan HP ini ikut login. Login langsung di aplikasi juga bisa dan tidak butuh semua ini."))
 
-        section("Easiest: from Muse Switcher on your Mac")
-        step(1, "Open Muse Switcher on your Mac. Click the account you want, so it opens and its card expands. Check that it is logged in — you can see its chats.")
-        step(2, "On that account's card, click the small cookie icon in the bottom row. When you hover over it, it says “Copy Cookie (Netscape)”. The cookies are now copied — you will not see them yet.")
-        step(3, "Get the copy to your phone in a way only you control: paste it into a text file and move that file to your own phone (USB, or your own private storage), then open it and copy everything. Do not send cookies through chats or websites.")
-        step(4, "Back here: type a name for the account, tap the “Paste cookies” box, and paste. Long lines of gibberish are normal. Do not edit or shorten them.")
-        step(5, "Tap “Import cookies”. The account is added and opened.")
-        note("The cookie icon only shows on the account that is currently open, so always click the right account first.")
+        section("Paling gampang: dari Nusantara Switcher di Mac")
+        step(1, "Buka Nusantara Switcher di Mac. Klik akun yang kamu mau sampai terbuka dan kartunya melebar. Pastikan sudah login — chat-nya terlihat.")
+        step(2, "Di kartu akun itu, klik ikon cookie kecil di baris bawah. Saat diarahkan, tulisannya “Copy Cookie (Netscape)”. Cookie-nya sekarang tersalin — kamu belum melihatnya.")
+        step(3, "Pindahkan salinannya ke HP-mu dengan cara yang hanya kamu pegang: tempel ke file teks dan pindahkan file itu ke HP sendiri (USB, atau penyimpanan pribadi sendiri), lalu buka dan salin semuanya. Jangan kirim cookie lewat chat atau website.")
+        step(4, "Kembali ke sini: ketik nama akun, ketuk kotak “Tempel cookie”, lalu tempel. Baris panjang acak-acakan itu normal. Jangan diedit atau dipendekkan.")
+        step(5, "Tap “Impor cookie”. The account is added and opened.")
+        note("Ikon cookie hanya tampil di akun yang sedang terbuka, jadi selalu klik akun yang benar dulu.")
 
-        section("All accounts at once: the backup file")
-        step(1, "In Muse Switcher on your Mac, click the cloud icon at the top (“Encrypted backup & WebDAV sync”).")
-        step(2, "Find “Plain cookies backup (JSON)” and click “Export all cookies”. Save the file.")
-        step(3, "Move that file to your own phone.")
-        step(4, "Back here, tap “Choose a file…” and pick it. Every account in the file is added, and accounts you already have are skipped.")
-        note("Do not paste a backup file into the text box — always use “Choose a file…”. The encrypted .musebackup file does not work in this app; you need the plain JSON one, so treat the file like a password and delete it when you are done.")
+        section("Semua akun sekaligus: file cadangan")
+        step(1, "Di Nusantara Switcher di Mac, klik ikon awan di atas (“Encrypted backup & WebDAV sync”).")
+        step(2, "Find “Cadangan cookie polos (JSON)” and click “Ekspor semua cookies”. Save the file.")
+        step(3, "Pindahkan file itu ke HP sendiri.")
+        step(4, "Back here, tap “Pilih file…” and pick it. Every account in the file is added, and accounts you already have are skipped.")
+        note("Do not paste a backup file into the text box — always use “Pilih file…”. The encrypted .musebackup file does not work in this app; you need the plain JSON one, so treat the file like a password and delete it when you are done.")
 
-        section("From a desktop browser")
-        step(1, "On your computer, open muse.ai in your browser and log in. Check that your chats load. Make sure it is the account you want.")
-        step(2, "Install a cookie exporter extension, for example Cookie Editor. Only get it from your browser's official extension store.")
-        step(3, "Keep the muse.ai tab open and in front, then open the extension. Export or copy ALL cookies for this site, as JSON.")
-        step(4, "Move the text or file to your own phone, then paste it into the “Paste cookies” box here — or, if it is a .json file, use “Choose a file…”.")
-        step(5, "Type a name and tap “Import cookies”.")
-        note("Export while you are on muse.ai, not on another site. One browser profile holds one Muse account, so repeat this per account.")
+        section("Dari browser desktop")
+        step(1, "Di komputermu, buka muse.ai di browser dan login. Pastikan chat-nya termuat. Pastikan itu akun yang kamu mau.")
+        step(2, "Pasang ekstensi pengekspor cookie, misalnya Cookie Editor. Ambil hanya dari toko ekstensi resmi browser-mu.")
+        step(3, "Biarkan tab muse.ai terbuka di depan, lalu buka ekstensinya. Ekspor atau salin SEMUA cookie situs ini, sebagai JSON.")
+        step(4, "Pindahkan teks atau file-nya ke HP sendiri, lalu tempel ke kotak “Tempel cookie” di sini — atau, bila file .json, pakai “Pilih file…”.")
+        step(5, "Type a name and tap “Impor cookie”.")
+        note("Ekspor saat kamu di muse.ai, bukan situs lain. Satu profil browser memuat satu akun Muse, jadi ulangi per akun.")
 
-        section("What the paste box accepts")
-        bullet("A JSON array — text that starts with [ — like a browser extension export.")
-        bullet("Netscape cookies.txt — lines separated by tabs. This is what the Mac app's cookie icon copies.")
-        bullet("A raw cookie header, like name=value; name2=value2. This works, but it leaves out details, so JSON or Netscape is better.")
+        section("Yang diterima kotak tempel")
+        bullet("Array JSON — teks yang mulai dengan [ — seperti ekspor ekstensi browser.")
+        bullet("Netscape cookies.txt — baris dipisah tab. Ini yang disalin ikon cookie aplikasi Mac.")
+        bullet("Header cookie mentah, seperti name=value; name2=value2. Ini bisa, tapi detailnya kurang, jadi JSON atau Netscape lebih baik.")
 
-        section("If it still asks you to log in")
-        bullet("The cookies were expired or cut off in the middle — copy fresh ones, or just sign in once in this app.")
-        bullet("The cookies came from a different account or browser profile. On the Mac, click the right account before the cookie icon.")
-        bullet("The import report tells you how many cookies were accepted, expired, or rejected — if the login cookie expired, fresh cookies are the only fix.")
-        note("Important: cookies are your login. Anyone who has them can enter your account without a password, so never send them to anyone and never paste them into a website or chat.")
+        section("Kalau tetap diminta login")
+        bullet("Cookie-nya kedaluwarsa atau kepotong di tengah — salin yang baru, atau login sekali di aplikasi ini.")
+        bullet("Cookie-nya dari akun atau profil browser lain. Di Mac, klik akun yang benar sebelum ikon cookie.")
+        bullet("Laporan impor memberi tahu berapa cookie diterima, kedaluwarsa, atau ditolak — bila cookie login kedaluwarsa, cookie baru satu-satunya perbaikan.")
+        note("Penting: cookie adalah login-mu. Siapa pun yang punya bisa masuk akunmu tanpa password, jadi jangan kirim ke siapa pun dan jangan tempel ke website atau chat.")
 
-        section("Ringkasan (Bahasa Indonesia)")
-        step(1, "Paling gampang dari Muse Switcher di Mac: klik akun yang mau dipindah sampai kartunya terbuka dan pastikan sudah login, lalu klik ikon cookie kecil di kartu itu (“Copy Cookie (Netscape)”). Cookies langsung ter-copy.")
+        section("Ringkasan singkat")
+        step(1, "Paling gampang dari Nusantara Switcher di Mac: klik akun yang mau dipindah sampai kartunya terbuka dan pastikan sudah login, lalu klik ikon cookie kecil di kartu itu (“Copy Cookie (Netscape)”). Cookies langsung ter-copy.")
         step(2, "Pindahkan ke HP sendiri lewat cara yang cuma kamu yang pegang — file teks via USB atau penyimpanan pribadi sendiri. Jangan lewat chat atau website.")
-        step(3, "Di app ini: isi nama, paste ke kotak “Paste cookies” tanpa diedit, lalu tap “Import cookies”. Teks panjang kayak acak-acakan itu normal.")
-        bullet("Semua akun sekaligus: di Mac klik ikon awan di atas, cari “Plain cookies backup (JSON)”, klik “Export all cookies”, pindahkan file .json-nya ke HP, lalu di sini pakai “Choose a file…” — jangan di-paste ke kotak teks.")
+        step(3, "Di app ini: isi nama, tempel ke kotak “Tempel cookie” tanpa diedit, lalu ketuk “Impor cookie”. Teks panjang kayak acak-acakan itu normal.")
+        bullet("Semua akun sekaligus: di Mac klik ikon awan di atas, cari “Cadangan cookie polos (JSON)”, klik “Ekspor semua cookies”, pindahkan file .json-nya ke HP, lalu di sini pakai “Pilih file…” — jangan di-paste ke kotak teks.")
         bullet("Dari browser: login dulu di muse.ai, lalu pakai ekstensi cookie exporter (misalnya Cookie Editor) untuk ekspor SEMUA cookie situs itu sebagai JSON, baru paste di sini.")
         bullet("Kalau tetap diminta login, cookies-nya sudah kedaluwarsa atau kepotong — login sekali di app ini, atau copy ulang yang masih segar.")
         note("Penting: cookies itu sama dengan login kamu. Siapa pun yang punya bisa masuk akunmu tanpa password, jadi jangan kirim ke siapa pun dan jangan paste ke website atau chat.")
@@ -979,32 +979,32 @@ class MainActivity : Activity() {
         return ui.scroll(page)
     }
 
-    // ---- Group chats ----
+    // ---- Chat grup ----
 
     private fun groupsScreen(): View {
         val col = ui.column()
-        col.addView(header("Group chats") { show(Screen.Dashboard) })
+        col.addView(header("Chat grup") { show(Screen.Dashboard) })
         col.addView(ui.spacer(8))
-        col.addView(ui.mutedLabel("One prompt to several accounts, answers side by side. Prompts go into each account's chat that is already open, like the Mac app — a group does not start new muse.ai chats. At most ${GroupEngine.MAX_CONCURRENT} accounts run at once; the rest queue."))
+        col.addView(ui.mutedLabel("Satu prompt ke beberapa akun, jawaban berdampingan. Prompt masuk ke chat tiap akun yang sudah terbuka, seperti aplikasi Mac — grup tidak memulai chat muse.ai baru. Paling banyak ${GroupEngine.MAX_CONCURRENT} akun jalan sekaligus; sisanya antre."))
         col.addView(ui.spacer(14))
-        col.addView(ui.button("+ New group", primary = true) {
-            if (store.accounts.isEmpty()) toast("Add at least one account first.")
+        col.addView(ui.button("+ Grup baru", primary = true) {
+            if (store.accounts.isEmpty()) toast("Tambahkan minimal satu akun dulu.")
             else show(Screen.GroupSettings(null))
         })
         col.addView(ui.spacer(16))
-        if (store.groups.isEmpty()) col.addView(ui.mutedLabel("No groups yet."))
+        if (store.groups.isEmpty()) col.addView(ui.mutedLabel("Belum ada grup."))
         for (group in store.groups) {
             val inner = ui.column()
             val r = ui.row()
-            r.addView(ui.label(group.name.ifEmpty { "Group" }, 17f, ui.text, true), ui.lp(0, weight = 1f))
+            r.addView(ui.label(group.name.ifEmpty { "Grup" }, 17f, ui.text, true), ui.lp(0, weight = 1f))
             r.addView(ui.chip(group.workflowMode.label, false) { show(Screen.Thread(group.id)) })
             inner.addView(r)
             inner.addView(ui.spacer(6))
             val names = group.members.mapNotNull { store.account(it.accountId)?.name }
             inner.addView(ui.mutedLabel(
-                "${names.size} member(s)" + if (names.isNotEmpty()) ": " + names.joinToString(", ") else ""))
-            inner.addView(ui.mutedLabel("${group.messages.size} message(s)" +
-                if (engine.runningGroupId == group.id) " · round running…" else "", 12f))
+                "${names.size} anggota" + if (names.isNotEmpty()) ": " + names.joinToString(", ") else ""))
+            inner.addView(ui.mutedLabel("${group.messages.size} pesan" +
+                if (engine.runningGroupId == group.id) " · ronde berjalan…" else "", 12f))
             col.addView(ui.cardView(inner) { show(Screen.Thread(group.id)) })
             col.addView(ui.spacer(12))
         }
@@ -1027,11 +1027,11 @@ class MainActivity : Activity() {
         }
         bar.addView(ui.button("‹") { show(Screen.Groups) }, ui.lp(ui.wrap, end = 8))
         val titles = ui.column()
-        titles.addView(ui.label(group.name.ifEmpty { "Group" }, 17f, ui.text, true))
+        titles.addView(ui.label(group.name.ifEmpty { "Grup" }, 17f, ui.text, true))
         titles.addView(ui.mutedLabel(
-            "${group.workflowMode.label} · ${group.members.count { store.account(it.accountId) != null }} members · max ${GroupEngine.MAX_CONCURRENT} at once", 11f))
+            "${group.workflowMode.label} · ${group.members.count { store.account(it.accountId) != null }} anggota · maks ${GroupEngine.MAX_CONCURRENT} sekaligus", 11f))
         bar.addView(titles, ui.lp(0, weight = 1f))
-        bar.addView(ui.button("Settings") { show(Screen.GroupSettings(groupId)) }, ui.lp(ui.wrap))
+        bar.addView(ui.button("Pengaturan") { show(Screen.GroupSettings(groupId)) }, ui.lp(ui.wrap))
         col.addView(bar)
 
         val messages = ui.column()
@@ -1050,7 +1050,7 @@ class MainActivity : Activity() {
         }
         col.addView(chipScroll)
 
-        val composer = ui.input("Message…  @all, @name, or @Muse", multiline = true, minLines = 2)
+        val composer = ui.input("Pesan…  @all, @name, atau @Muse", multiline = true, minLines = 2)
         threadComposer = composer
         val inputRow = ui.row()
         inputRow.setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(4))
@@ -1073,7 +1073,7 @@ class MainActivity : Activity() {
         messages.removeAllViews()
         if (group.messages.isEmpty()) {
             messages.addView(ui.mutedLabel(
-                "No rounds yet. Write a prompt below. No mention sends to everyone; @name picks members, @Muse picks the account with the healthiest quota."))
+                "Belum ada ronde. Tulis prompt di bawah. Tanpa mention terkirim ke semua; @name memilih anggota, @Muse memilih akun dengan kuota paling sehat."))
         }
         for (m in group.messages) {
             messages.addView(messageView(groupId, m))
@@ -1082,7 +1082,7 @@ class MainActivity : Activity() {
         // Chips: targets used only when the text names nobody (iOS rule).
         threadChips?.let { chips ->
             chips.removeAllViews()
-            chips.addView(ui.chip("@Muse auto", chipAuto) {
+            chips.addView(ui.chip("@Muse otomatis", chipAuto) {
                 chipAuto = !chipAuto; if (chipAuto) chipTargets.clear(); updateThread(groupId)
             }, ui.lp(ui.wrap, end = 6))
             for (member in group.members) {
@@ -1096,13 +1096,13 @@ class MainActivity : Activity() {
         threadActions?.let { actions ->
             actions.removeAllViews()
             if (engine.isRunning) {
-                actions.addView(ui.button("Cancel round", dangerBtn = true) { engine.cancel() },
+                actions.addView(ui.button("Batalkan ronde", dangerBtn = true) { engine.cancel() },
                     ui.lp(0, weight = 1f))
             } else {
-                actions.addView(ui.button("Send", primary = true) {
+                actions.addView(ui.button("Kirim", primary = true) {
                     val text = threadComposer?.text?.toString() ?: ""
                     val refusal = engine.send(groupId, text, chipTargets.toList(), chipAuto)
-                    if (refusal != null) alert("Not sent", refusal)
+                    if (refusal != null) alert("Tidak terkirim", refusal)
                     else {
                         threadComposer?.setText("")
                         updateThread(groupId, scrollToBottom = true)
@@ -1119,9 +1119,9 @@ class MainActivity : Activity() {
         val inner = ui.column()
         val r = ui.row()
         if (m.isUser) {
-            r.addView(ui.label("Me", 14f, ui.accent, true), ui.lp(0, weight = 1f))
+            r.addView(ui.label("Saya", 14f, ui.accent, true), ui.lp(0, weight = 1f))
         } else {
-            r.addView(ui.avatar(m.senderName, m.colorHex ?: "#2462EA", 30))
+            r.addView(ui.avatar(m.senderName, m.colorHex ?: "#D4A017", 30))
             var head = "  " + m.senderName
             m.stageLabel?.let { head += " · $it" }
             if (m.autoRouted) head += " · @Muse"
@@ -1142,8 +1142,8 @@ class MainActivity : Activity() {
         } else if (!m.isUser && !m.status.isTerminal) {
             inner.addView(ui.spacer(6))
             inner.addView(ui.mutedLabel(progress ?: when (m.status) {
-                GroupChatStatus.QUEUED -> "Queued — starts when a slot frees up."
-                else -> "Working…"
+                GroupChatStatus.QUEUED -> "Antre — mulai saat ada slot kosong."
+                else -> "Bekerja…"
             }, 13f))
         }
         m.error?.let {
@@ -1159,10 +1159,10 @@ class MainActivity : Activity() {
             wrapCol.addView(card)
             wrapCol.addView(ui.spacer(6))
             val r2 = ui.row()
-            r2.addView(ui.button("Retry") {
-                engine.retry(groupId, m.id)?.let { alert("Not retried", it) }
+            r2.addView(ui.button("Coba lagi") {
+                engine.retry(groupId, m.id)?.let { alert("Tidak dicoba lagi", it) }
             }, ui.lp(0, weight = 1f, end = 8))
-            r2.addView(ui.button("Open account") {
+            r2.addView(ui.button("Buka akun") {
                 m.accountId?.let { if (store.account(it) != null) show(Screen.Account(it)) }
             }, ui.lp(0, weight = 1f))
             wrapCol.addView(r2)
@@ -1172,34 +1172,34 @@ class MainActivity : Activity() {
     }
 
     private fun messageMenu(groupId: String, m: GroupChatMessage) {
-        val options = mutableListOf("Copy text")
-        if (!m.isUser && store.account(m.accountId) != null) options.add("Continue in account")
+        val options = mutableListOf("Salin teks")
+        if (!m.isUser && store.account(m.accountId) != null) options.add("Lanjut di akun")
         if (!m.isUser && m.status in listOf(
                 GroupChatStatus.FAILED, GroupChatStatus.NEEDS_LOGIN, GroupChatStatus.TIMED_OUT)
-        ) options.add("Retry")
-        AlertDialog.Builder(this).setTitle(m.senderName.ifEmpty { "Message" })
+        ) options.add("Coba lagi")
+        AlertDialog.Builder(this).setTitle(m.senderName.ifEmpty { "Pesan" })
             .setItems(options.toTypedArray()) { _, which ->
                 when (options[which]) {
-                    "Copy text" -> {
+                    "Salin teks" -> {
                         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("Muse Switcher", m.content))
-                        toast("Copied.")
+                        cm.setPrimaryClip(ClipData.newPlainText("Nusantara Switcher", m.content))
+                        toast("Tersalin.")
                     }
-                    "Continue in account" -> m.accountId?.let { show(Screen.Account(it)) }
-                    "Retry" -> engine.retry(groupId, m.id)?.let { alert("Not retried", it) }
+                    "Lanjut di akun" -> m.accountId?.let { show(Screen.Account(it)) }
+                    "Coba lagi" -> engine.retry(groupId, m.id)?.let { alert("Tidak dicoba lagi", it) }
                 }
             }.show()
     }
 
     private fun mentionPicker(groupId: String) {
         val group = store.group(groupId) ?: return
-        val options = mutableListOf("@all — everyone", "@Muse — healthiest quota")
+        val options = mutableListOf("@all — semua orang", "@Muse — kuota paling sehat")
         val tokens = mutableListOf("@all ", "@Muse ")
         for (member in group.members) {
             val acc = store.account(member.accountId) ?: continue
             options.add("@" + acc.name); tokens.add("@" + acc.name + " ")
         }
-        AlertDialog.Builder(this).setTitle("Mention")
+        AlertDialog.Builder(this).setTitle("Sebutan")
             .setItems(options.toTypedArray()) { _, which ->
                 val composer = threadComposer ?: return@setItems
                 val at = composer.selectionStart.coerceAtLeast(0)
@@ -1208,22 +1208,22 @@ class MainActivity : Activity() {
             }.show()
     }
 
-    // ---- Group settings: members, roles, context, skills, mode ----
+    // ---- Pengaturan grup: members, roles, context, skills, mode ----
 
     private fun groupSettingsScreen(groupId: String?): View {
         val existing = groupId?.let { store.group(it) }
         val group = existing ?: GroupChatGroup()
         val col = ui.column()
-        col.addView(header(if (existing == null) "New group" else "Group settings") {
+        col.addView(header(if (existing == null) "Grup baru" else "Pengaturan grup") {
             if (existing != null) show(Screen.Thread(group.id)) else show(Screen.Groups)
         })
         col.addView(ui.spacer(14))
-        val nameInput = ui.input("Group name", group.name)
+        val nameInput = ui.input("Nama grup", group.name)
         col.addView(nameInput)
         col.addView(ui.spacer(18))
-        col.addView(ui.label("Workflow", 16f, ui.text, true))
+        col.addView(ui.label("Alur kerja", 16f, ui.text, true))
         col.addView(ui.spacer(6))
-        col.addView(ui.mutedLabel("Parallel: everyone answers the same prompt. Review: draft, cross-review, final synthesis. A2A relay: members can hand off to each other by @mention."))
+        col.addView(ui.mutedLabel("Paralel: semua menjawab prompt yang sama. Tinjauan: draf, tinjauan silang, sintesis akhir. Estafet A2A: anggota bisa saling menyerahkan lewat @mention."))
         col.addView(ui.spacer(8))
         var mode = group.workflowMode
         val modeRow = ui.row()
@@ -1241,7 +1241,7 @@ class MainActivity : Activity() {
         val hopRow = ui.row()
         fun drawHops() {
             hopRow.removeAllViews()
-            hopRow.addView(ui.mutedLabel("A2A hops:  "), ui.lp(ui.wrap))
+            hopRow.addView(ui.mutedLabel("Estafet A2A:  "), ui.lp(ui.wrap))
             for (h in 1..3) {
                 hopRow.addView(ui.chip(h.toString(), hops == h) { hops = h; drawHops() },
                     ui.lp(ui.wrap, end = 6))
@@ -1251,14 +1251,14 @@ class MainActivity : Activity() {
         col.addView(hopRow)
 
         col.addView(ui.spacer(18))
-        col.addView(ui.label("Members", 16f, ui.text, true))
-        col.addView(ui.mutedLabel("No upper limit — but every member is a full desktop muse.ai, run in waves of ${GroupEngine.MAX_CONCURRENT}, and every account spends its own quota. Two to five is the sweet spot on a phone.", 12f))
+        col.addView(ui.label("Anggota", 16f, ui.text, true))
+        col.addView(ui.mutedLabel("Tidak ada batas atas — tapi tiap anggota adalah muse.ai desktop penuh, jalan bergelombang ${GroupEngine.MAX_CONCURRENT}, dan tiap akun memakai kuotanya sendiri. Dua sampai lima paling pas di HP.", 12f))
         col.addView(ui.spacer(8))
         val memberBoxes = mutableListOf<Triple<MuseAccount, android.widget.CheckBox, EditText>>()
         for (acc in store.accounts) {
             val member = group.members.firstOrNull { it.accountId == acc.id }
             val box = ui.check(acc.name, member != null)
-            val role = ui.input("Role (optional, e.g. skeptical reviewer)", member?.role ?: "")
+            val role = ui.input("Peran (opsional, mis. peninjau skeptis)", member?.role ?: "")
             col.addView(box)
             col.addView(role)
             col.addView(ui.spacer(8))
@@ -1266,16 +1266,16 @@ class MainActivity : Activity() {
         }
 
         col.addView(ui.spacer(10))
-        col.addView(ui.label("Shared context", 16f, ui.text, true))
-        col.addView(ui.mutedLabel("Sent with a member's first turn (and again when it changes). Up to 8000 characters.", 12f))
+        col.addView(ui.label("Konteks bersama", 16f, ui.text, true))
+        col.addView(ui.mutedLabel("Dikirim bersama giliran pertama anggota (dan lagi saat berubah). Sampai 8000 karakter.", 12f))
         col.addView(ui.spacer(8))
-        val contextInput = ui.input("What this group should know…", group.sharedContext,
+        val contextInput = ui.input("Yang perlu diketahui grup ini…", group.sharedContext,
             multiline = true, minLines = 4)
         col.addView(contextInput)
 
         col.addView(ui.spacer(18))
-        col.addView(ui.label("Skills (this group)", 16f, ui.text, true))
-        col.addView(ui.mutedLabel("Manual snippets shared with the group, like iOS — there is no skill library on the phone yet.", 12f))
+        col.addView(ui.label("Skill (grup ini)", 16f, ui.text, true))
+        col.addView(ui.mutedLabel("Potongan manual yang dibagikan ke grup, seperti iOS — belum ada pustaka skill di HP.", 12f))
         col.addView(ui.spacer(8))
         val skillsCol = ui.column()
         col.addView(skillsCol)
@@ -1286,18 +1286,18 @@ class MainActivity : Activity() {
                 val box = ui.check(skill.name.ifEmpty { "Skill" }, skill.enabled)
                 box.setOnCheckedChangeListener { _, checked -> skill.enabled = checked }
                 r.addView(box, ui.lp(0, weight = 1f))
-                r.addView(ui.button("Edit") { editSkill(skill) { drawSkills() } }, ui.lp(ui.wrap, end = 6))
+                r.addView(ui.button("Ubah") { editSkill(skill) { drawSkills() } }, ui.lp(ui.wrap, end = 6))
                 r.addView(ui.button("✕", dangerBtn = true) {
                     group.skills.remove(skill); drawSkills()
                 }, ui.lp(ui.wrap))
                 skillsCol.addView(r)
                 skillsCol.addView(ui.spacer(6))
             }
-            if (group.skills.isEmpty()) skillsCol.addView(ui.mutedLabel("No skills yet."))
+            if (group.skills.isEmpty()) skillsCol.addView(ui.mutedLabel("Belum ada skill."))
         }
         drawSkills()
         col.addView(ui.spacer(6))
-        col.addView(ui.button("+ Add skill") {
+        col.addView(ui.button("+ Tambah skill") {
             val skill = GroupSharedSkill()
             editSkill(skill) {
                 if (skill.name.isNotEmpty() || skill.content.isNotEmpty()) group.skills.add(skill)
@@ -1306,12 +1306,12 @@ class MainActivity : Activity() {
         })
 
         col.addView(ui.spacer(22))
-        col.addView(ui.button(if (existing == null) "Create group" else "Save", primary = true) {
+        col.addView(ui.button(if (existing == null) "Buat grup" else "Simpan", primary = true) {
             val members = memberBoxes.filter { it.second.isChecked }.map {
                 GroupChatMember(it.first.id, it.third.text.toString().trim().ifEmpty { null })
             }
-            if (members.isEmpty()) { toast("Pick at least one member."); return@button }
-            group.name = nameInput.text.toString().trim().ifEmpty { "Group" }
+            if (members.isEmpty()) { toast("Pilih minimal satu anggota."); return@button }
+            group.name = nameInput.text.toString().trim().ifEmpty { "Grup" }
             group.workflowMode = mode
             group.maxRelayHops = hops.coerceIn(1, 3)
             group.members = members.toMutableList()
@@ -1324,32 +1324,32 @@ class MainActivity : Activity() {
 
         if (existing != null) {
             col.addView(ui.spacer(22))
-            col.addView(ui.button("Add last round summary to shared context") {
+            col.addView(ui.button("Tambahkan ringkasan ronde terakhir ke konteks bersama") {
                 val summary = GroupLogic.summarizeLatestRound(group.messages)
-                if (summary == null) toast("No finished round to summarize yet.")
+                if (summary == null) toast("Belum ada ronde selesai untuk diringkas.")
                 else {
                     group.sharedContext =
                         (group.sharedContext.trim() + "\n\n" + summary).trim().take(8000)
                     store.saveGroups(); engine.invalidateKnowledge(group.id)
-                    toast("Summary added. Members get it on the next round.")
+                    toast("Ringkasan ditambahkan. Anggota menerimanya di ronde berikutnya.")
                     show(Screen.GroupSettings(group.id))
                 }
             })
             col.addView(ui.spacer(10))
-            col.addView(ui.button("New topic (clear messages)") {
-                confirm("Clear this group's messages?",
-                    "“${group.name}” starts over: its messages here are cleared and every member is re-briefed on the next send. Members, roles and skills stay. Nothing is deleted inside the accounts' own muse.ai chats.",
-                    "Clear") {
+            col.addView(ui.button("Topik baru (bersihkan pesan)") {
+                confirm("Bersihkan pesan grup ini?",
+                    "“${group.name}” mulai dari awal: pesannya di sini dibersihkan dan tiap anggota diberi arahan lagi pada kiriman berikutnya. Anggota, peran, dan skill tetap. Tidak ada yang dihapus di dalam chat muse.ai akun itu sendiri.",
+                    "Bersihkan") {
                     group.messages.clear(); store.saveGroups()
                     engine.invalidateKnowledge(group.id)
                     show(Screen.Thread(group.id))
                 }
             })
             col.addView(ui.spacer(10))
-            col.addView(ui.button("Delete group", dangerBtn = true) {
-                confirm("Delete “${group.name}”?",
-                    "The group and its whole message history (${group.messages.size} message(s)), shared context and skills are removed from this phone. The accounts themselves, and the chats inside muse.ai, are untouched. This cannot be undone.",
-                    "Delete") {
+            col.addView(ui.button("Hapus grup", dangerBtn = true) {
+                confirm("Hapus “${group.name}”?",
+                    "The group and its whole message history (${group.messages.size} pesan), shared context and skills are removed from this phone. The accounts themselves, and the chats inside muse.ai, are untouched. This cannot be undone.",
+                    "Hapus") {
                     store.groups.remove(group); store.saveGroups()
                     show(Screen.Groups)
                 }
@@ -1361,15 +1361,15 @@ class MainActivity : Activity() {
     }
 
     private fun editSkill(skill: GroupSharedSkill, done: () -> Unit) {
-        val name = ui.input("Skill name", skill.name)
-        val desc = ui.input("Description (optional)", skill.description)
-        val content = ui.input("Skill content…", skill.content, multiline = true, minLines = 5)
+        val name = ui.input("Nama skill", skill.name)
+        val desc = ui.input("Deskripsi (opsional)", skill.description)
+        val content = ui.input("Isi skill…", skill.content, multiline = true, minLines = 5)
         val box = ui.column(name, ui.spacer(10), desc, ui.spacer(10), content)
         box.setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(4))
         val scroll = ScrollView(this).apply { addView(box) }
         AlertDialog.Builder(this).setTitle("Skill").setView(scroll)
-            .setNegativeButton("Cancel") { _, _ -> done() }
-            .setPositiveButton("Save") { _, _ ->
+            .setNegativeButton("Batal") { _, _ -> done() }
+            .setPositiveButton("Simpan") { _, _ ->
                 skill.name = name.text.toString().trim()
                 skill.description = desc.text.toString().trim()
                 skill.content = content.text.toString()

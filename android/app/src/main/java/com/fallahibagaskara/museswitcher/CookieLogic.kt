@@ -252,7 +252,7 @@ object CookieLogic {
         val knownEmails = existing.mapNotNull { it.email?.trim()?.lowercase() }.toMutableSet()
         for (i in 0 until arr.length()) {
             val item = arr.optJSONObject(i) ?: continue
-            val name = item.optString("name").ifEmpty { "Account" }
+            val name = item.optString("name").ifEmpty { "Akun" }
             val email = item.optString("email").ifEmpty { null }
             val nameKey = name.trim().lowercase()
             val emailKey = email?.trim()?.lowercase()

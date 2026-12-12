@@ -102,48 +102,48 @@ object GroupLogic {
         val enabledSkills = skills.filter { it.enabled && it.content.trim().isNotEmpty() }
         val sys = mutableListOf<String>()
         if (includeKnowledge) {
-            if (myRole.isNotEmpty()) sys.add("Your group chat role: $myRole (please answer mainly from this perspective).")
+            if (myRole.isNotEmpty()) sys.add("Peranmu di chat grup: $myRole (jawab terutama dari sudut pandang ini).")
             val ctx = sharedContext.trim()
-            if (ctx.isNotEmpty()) sys.add("[Shared context]\n" + ctx.take(3200))
+            if (ctx.isNotEmpty()) sys.add("[Konteks bersama]\n" + ctx.take(3200))
             if (enabledSkills.isNotEmpty()) {
                 val lines = enabledSkills.joinToString("\n") { "- \"${it.name}\": ${it.content}" }
-                sys.add("[Enabled skills]\n" + lines.take(4200))
+                sys.add("[Skill aktif]\n" + lines.take(4200))
             }
         }
         val a2a = a2aInstruction?.trim() ?: ""
         if (a2a.isNotEmpty()) sys.add(a2a)
         val stage = stageInstruction?.trim() ?: ""
-        if (stage.isNotEmpty()) sys.add("[Stage requirements]\n$stage")
+        if (stage.isNotEmpty()) sys.add("[Ketentuan tahap]\n$stage")
         val sysPrompt = sys.joinToString("\n\n")
         if (sysPrompt.isEmpty()) return question
         return listOf(
             sysPrompt,
-            "[Current question]\n$question",
-            "(Please answer the \"Current question\" directly; do not repeat the bracketed headings above.)"
+            "[Pertanyaan saat ini]\n$question",
+            "(Jawab \"Pertanyaan saat ini\" langsung; jangan ulangi judul dalam kurung di atas.)"
         ).joinToString("\n\n")
     }
 
     fun reviewDraftInstruction(): String =
-        "You are responsible for the \"Draft proposal\" stage: please first provide a clear, actionable first draft or core answer for later cross-review by other members."
+        "Kamu bertanggung jawab atas tahap \"Draf usulan\": berikan dulu draf awal atau jawaban inti yang jelas dan bisa ditindaklanjuti, untuk ditinjau silang anggota lain."
 
     fun reviewCritiqueInstruction(draftAuthor: String, draft: String): String =
-        "You are responsible for the \"Cross-review\" stage. Here is the draft proposal submitted by \"$draftAuthor\":\n---\n" +
+        "Kamu bertanggung jawab atas tahap \"Tinjauan silang\". Ini draf usulan dari \"$draftAuthor\":\n---\n" +
             draft.take(3500) +
-            "\n---\nPlease focus on gaps, edge-case risks, or areas for improvement, and suggest concrete improvements."
+            "\n---\nFokus pada celah, risiko kasus tepi, atau bagian yang bisa diperbaiki, dan usulkan perbaikan konkret."
 
     fun reviewSynthesisInstruction(draftAuthor: String, draft: String, critiques: List<Pair<String, String>>): String {
-        val summary = critiques.joinToString("\n\n") { "[Review feedback from ${it.first}]\n" + it.second.take(1800) }
-        return "You are responsible for the \"Final draft\" stage. Here is the draft by \"$draftAuthor\" and the review feedback:\n--- Draft ---\n" +
-            draft.take(2500) + "\n--- Review feedback ---\n" + summary.take(4000) +
-            "\n---\nPlease incorporate the reasonable suggestions and produce the final version."
+        val summary = critiques.joinToString("\n\n") { "[Masukan tinjauan dari ${it.first}]\n" + it.second.take(1800) }
+        return "Kamu bertanggung jawab atas tahap \"Draf akhir\". Ini draf dari \"$draftAuthor\" dan masukan tinjauannya:\n--- Draft ---\n" +
+            draft.take(2500) + "\n--- Masukan tinjauan ---\n" + summary.take(4000) +
+            "\n---\nMasukkan usulan yang masuk akal dan buat versi akhirnya."
     }
 
     fun a2aRules(alias: String, peers: List<String>, hopsRemaining: Int): String {
         val mentions = peers.filter { it.isNotEmpty() }
             .map { if (it.startsWith("@") || it.startsWith("＠")) it else "@$it" }
         if (mentions.isEmpty()) return ""
-        return "[A2A relay rules] You are \"$alias\". If you need another member to add to or verify your answer, name them at the end of your reply with " +
-            mentions.joinToString(" / ") + " to hand off ($hopsRemaining hops remaining)."
+        return "[Aturan estafet A2A] Kamu adalah \"$alias\". Bila perlu anggota lain menambah atau memeriksa jawabanmu, sebut mereka di akhir balasanmu dengan " +
+            mentions.joinToString(" / ") + " untuk menyerahkan (sisa $hopsRemaining estafet)."
     }
 
     fun summarizeLatestRound(messages: List<GroupChatMessage>): String? {
@@ -154,7 +154,7 @@ object GroupLogic {
         }
         if (replies.isEmpty()) return null
         val topic = messages[lastUserIdx].content.replace(Regex("\\s+"), " ").take(42)
-        val lines = mutableListOf("[Round summary · $topic]")
+        val lines = mutableListOf("[Ringkasan ronde · $topic]")
         for (reply in replies) {
             val snip = reply.content.replace(Regex("\\s+"), " ").take(320)
             val stage = reply.stageLabel?.let { "($it)" } ?: ""

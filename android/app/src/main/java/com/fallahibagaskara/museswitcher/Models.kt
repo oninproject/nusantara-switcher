@@ -105,7 +105,7 @@ data class MuseAccount(
             }
             return MuseAccount(
                 id = id,
-                name = o.optString("name").ifEmpty { "Account" },
+                name = o.optString("name").ifEmpty { "Akun" },
                 email = o.optString("email").ifEmpty { null },
                 colorHex = o.optString("colorHex").ifEmpty { accountPalette[0] },
                 cookies = cookies,
@@ -163,8 +163,8 @@ data class QuotaSnapshot(
 
 enum class GroupChatStatus(val label: String) {
     QUEUED("Queued"), PREPARING("Preparing"), SENDING("Sending"),
-    WAITING("Waiting for reply"), DONE("Done"), FAILED("Failed"),
-    NEEDS_LOGIN("Needs sign-in"), TIMED_OUT("Timed out"), CANCELLED("Cancelled");
+    WAITING("Menunggu balasan"), DONE("Selesai"), FAILED("Gagal"),
+    NEEDS_LOGIN("Perlu login"), TIMED_OUT("Kehabisan waktu"), CANCELLED("Dibatalkan");
 
     val isTerminal: Boolean
         get() = this == DONE || this == FAILED || this == NEEDS_LOGIN ||
@@ -177,9 +177,9 @@ enum class GroupChatStatus(val label: String) {
 }
 
 enum class GroupWorkflowMode(val raw: String, val label: String) {
-    PARALLEL("parallel", "Parallel"),
-    REVIEW("review", "Review"),
-    A2A_RELAY("a2a_relay", "A2A relay");
+    PARALLEL("parallel", "Paralel"),
+    REVIEW("review", "Tinjauan"),
+    A2A_RELAY("a2a_relay", "Estafet A2A");
 
     companion object {
         fun of(s: String): GroupWorkflowMode =
@@ -338,7 +338,7 @@ class AppStore(context: Context) {
         for (g in groups) for (m in g.messages) {
             if (!m.isUser && !m.status.isTerminal) {
                 m.status = GroupChatStatus.FAILED
-                m.error = "The app closed while this round was running. The prompt may already have been sent — open the account to check the chat."
+                m.error = "Aplikasi tertutup saat ronde ini berjalan. Prompt-nya mungkin sudah terkirim — buka akunnya untuk memeriksa chat."
                 repaired = true
             }
         }

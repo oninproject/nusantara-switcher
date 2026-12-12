@@ -76,11 +76,11 @@ class GroupEngine(
 
     /** Returns null when the round started, else an English refusal. */
     fun send(groupId: String, text: String, chipTargetIds: List<String>, autoClaude: Boolean): String? {
-        if (isRunning) return "Another group chat round is still running. Wait for it to finish, or cancel it first."
-        if (text.trim().isEmpty()) return "The message is empty."
-        val group = store.group(groupId) ?: return "This group no longer exists."
+        if (isRunning) return "Ronde chat grup lain masih berjalan. Tunggu selesai, atau batalkan dulu."
+        if (text.trim().isEmpty()) return "Pesannya kosong."
+        val group = store.group(groupId) ?: return "Grup ini sudah tidak ada."
         val eligible = eligibleMembers(group)
-        if (eligible.isEmpty()) return "This group has no members whose accounts still exist."
+        if (eligible.isEmpty()) return "Grup ini tidak punya anggota yang akunnya masih ada."
 
         val parsed = GroupLogic.parseMentions(text, eligible.map { it.account.id to it.account.name })
         val dispatch = mutableListOf<Pair<Member, Boolean>>()
@@ -96,7 +96,7 @@ class GroupEngine(
             val wantsAuto = autoClaude || "muse" in parsed.channels
             if (wantsAuto && dispatch.isEmpty()) {
                 val picked = pickAutoAccount(groupId, eligible, emptySet())
-                    ?: return "All Muse accounts in this group have exhausted their quota, based on the last quota reading, so @Muse has nobody to route to."
+                    ?: return "Semua akun Muse di grup ini kuotanya habis menurut pembacaan terakhir, jadi @Muse tidak punya tujuan."
                 dispatch.add(picked to true)
             }
             if (dispatch.isEmpty()) eligible.forEach { dispatch.add(it to false) }
@@ -114,9 +114,9 @@ class GroupEngine(
             var stage: String? = null
             if (group.workflowMode == GroupWorkflowMode.REVIEW && total >= 2) {
                 stage = when {
-                    index == 0 -> "Initial draft"
-                    index == total - 1 && total >= 3 -> "Final synthesis"
-                    else -> "Cross review"
+                    index == 0 -> "Draf awal"
+                    index == total - 1 && total >= 3 -> "Sintesis akhir"
+                    else -> "Tinjauan silang"
                 }
             }
             val m = GroupChatMessage(
@@ -147,18 +147,18 @@ class GroupEngine(
     }
 
     fun retry(groupId: String, messageId: String): String? {
-        if (isRunning) return "Another group chat round is still running. Wait for it to finish, or cancel it first."
-        val group = store.group(groupId) ?: return "That message no longer exists."
+        if (isRunning) return "Ronde chat grup lain masih berjalan. Tunggu selesai, atau batalkan dulu."
+        val group = store.group(groupId) ?: return "Pesan itu sudah tidak ada."
         val index = group.messages.indexOfFirst { it.id == messageId }
-        if (index < 0) return "That message no longer exists."
+        if (index < 0) return "Pesan itu sudah tidak ada."
         val message = group.messages[index]
         if (message.isUser || message.status !in listOf(
                 GroupChatStatus.FAILED, GroupChatStatus.NEEDS_LOGIN, GroupChatStatus.TIMED_OUT)
-        ) return "Only a failed reply can be retried."
+        ) return "Hanya balasan yang gagal yang bisa dicoba lagi."
         val account = store.account(message.accountId)
-            ?: return "That account no longer exists, so the reply cannot be retried."
+            ?: return "Akun itu sudah tidak ada, jadi balasannya tidak bisa dicoba lagi."
         val question = group.messages.subList(0, index).lastOrNull { it.isUser }?.content
-        if (question.isNullOrBlank()) return "The original question could not be found."
+        if (question.isNullOrBlank()) return "Pertanyaan aslinya tidak ditemukan."
         message.status = GroupChatStatus.QUEUED
         message.content = ""; message.error = null
         message.senderName = account.name; message.colorHex = account.colorHex
@@ -180,9 +180,9 @@ class GroupEngine(
                     val wasSending = m.status == GroupChatStatus.SENDING
                     m.status = GroupChatStatus.CANCELLED
                     m.error = when {
-                        m.id in sent -> "Stopped watching. The prompt was already sent, so Muse may still answer in that chat."
-                        wasSending -> "Cancelled while sending, so the prompt may or may not have been delivered. Open the account to check the chat."
-                        else -> "Cancelled before this prompt was sent."
+                        m.id in sent -> "Berhenti memantau. Prompt-nya sudah terkirim, jadi Muse mungkin tetap menjawab di chat itu."
+                        wasSending -> "Dibatalkan saat mengirim, jadi prompt-nya mungkin terkirim atau mungkin tidak. Buka akunnya untuk memeriksa chat."
+                        else -> "Dibatalkan sebelum prompt ini terkirim."
                     }
                 }
             }
@@ -279,7 +279,7 @@ class GroupEngine(
             Outcome.Cancelled -> return
             Outcome.Failed -> {
                 for (rest in jobs.drop(1)) updateMessage(id, groupId, rest.messageId, true) {
-                    it.status = GroupChatStatus.FAILED; it.error = "Draft failed, review skipped"
+                    it.status = GroupChatStatus.FAILED; it.error = "Draf gagal, tinjauan dilewati"
                 }
                 return
             }
@@ -322,8 +322,8 @@ class GroupEngine(
             )
             batchMessageIds.add(m.id)
             store.group(groupId)?.messages?.add(m); store.saveGroups(); onUpdate()
-            val handoff = "Previous member \"${success.name}\" is handing off to you:\n---\n" +
-                success.reply.take(3200) + "\n---\nOriginal question: $rawText"
+            val handoff = "Anggota sebelumnya \"${success.name}\" menyerahkan ke kamu:\n---\n" +
+                success.reply.take(3200) + "\n---\nPertanyaan asli: $rawText"
             runA2a(id, groupId, JobSpec(nextId, m.id, false), handoff, hopDepth + 1, visited + nextId)
         }
     }
@@ -486,7 +486,7 @@ class GroupEngine(
         }
         if (!waitForStartSlot(id)) return Outcome.Cancelled
         val account = store.account(accountId)
-            ?: return fail(GroupChatStatus.FAILED, "This account was deleted before the prompt could be sent.")
+            ?: return fail(GroupChatStatus.FAILED, "Akun ini dihapus sebelum prompt-nya sempat terkirim.")
         val group = store.group(groupId) ?: return Outcome.Failed
 
         val eligible = eligibleMembers(group)
@@ -523,13 +523,13 @@ class GroupEngine(
         if (!waitForPage(id, view)) {
             if (!alive(id)) return Outcome.Cancelled
             return fail(GroupChatStatus.FAILED,
-                "muse.ai did not finish loading for this account. Check the connection, open the account once, then try again.")
+                "muse.ai tidak selesai dimuat untuk akun ini. Periksa koneksi, buka akunnya sekali, lalu coba lagi.")
         }
         installHooksAndWake(view)
         if (composerHasDraft(view)) {
             if (!alive(id)) return Outcome.Cancelled
             return fail(GroupChatStatus.FAILED,
-                "This account has an unsent draft in its chat box, so nothing was sent — sending would have replaced it. Open the account, send or clear the draft, then try again.")
+                "Akun ini punya draf belum terkirim di kotak chat-nya, jadi tidak ada yang dikirim — mengirim akan menimpanya. Buka akunnya, kirim atau hapus draf itu, lalu coba lagi.")
         }
         if (!alive(id)) return Outcome.Cancelled
 
@@ -543,7 +543,7 @@ class GroupEngine(
             val path = android.net.Uri.parse(view.url ?: "").path ?: ""
             if (path != "/" && path.isNotEmpty()) {
                 updateMessage(id, groupId, messageId, true) { it.status = GroupChatStatus.PREPARING }
-                progressByMessage[messageId] = "No chat box on that page — opening muse.ai home…"
+                progressByMessage[messageId] = "Tidak ada kotak chat di halaman itu — membuka beranda muse.ai…"
                 onUpdate()
                 view.loadUrl(WebViewManager.MUSE_URL)
                 waitForPage(id, view)
@@ -552,7 +552,7 @@ class GroupEngine(
                 if (composerHasDraft(view)) {
                     progressByMessage.remove(messageId)
                     return fail(GroupChatStatus.FAILED,
-                        "This account has an unsent draft in its chat box, so nothing was sent — sending would have replaced it. Open the account, send or clear the draft, then try again.")
+                        "Akun ini punya draf belum terkirim di kotak chat-nya, jadi tidak ada yang dikirim — mengirim akan menimpanya. Buka akunnya, kirim atau hapus draf itu, lalu coba lagi.")
                 }
                 progressByMessage.remove(messageId)
                 updateMessage(id, groupId, messageId, true) { it.status = GroupChatStatus.SENDING }
@@ -584,14 +584,14 @@ class GroupEngine(
         id: String, view: WebView, sendJs: String, jobId: String, attempts: Int
     ): SendOutcome {
         var lastNoComposer =
-            "No chat input found on the current page. Please switch to that account's page to check its sign-in status."
+            "Kotak chat tidak ditemukan di halaman ini. Buka halaman akun itu untuk memeriksa status login-nya."
         for (attempt in 0 until attempts) {
             if (!alive(id)) return SendOutcome.Cancelled
             val result = view.evalJson(sendJs)
             if (result != null) {
                 if (result.optBoolean("ok")) return SendOutcome.Sent
                 val status = result.optString("status").ifEmpty { "error" }
-                val message = result.optString("error").trim().ifEmpty { "Send failed." }
+                val message = result.optString("error").trim().ifEmpty { "Gagal mengirim." }
                 when (status) {
                     "no_composer", "retry_soon" -> lastNoComposer = message
                     "needs_auth", "logged_out" -> return SendOutcome.NeedsLogin(message)
@@ -625,7 +625,7 @@ class GroupEngine(
                 if (silent >= 25) {
                     updateMessage(id, groupId, messageId, true) {
                         it.status = GroupChatStatus.FAILED
-                        it.error = "This account's page stopped responding (Android may have reclaimed its renderer for memory). The prompt was sent — open the account to see the chat itself."
+                        it.error = "Halaman akun ini berhenti merespons (Android mungkin mengambil alih renderer-nya demi memori). Prompt-nya sudah terkirim — buka akunnya untuk melihat chat-nya."
                     }
                     return Outcome.Failed
                 }
@@ -658,7 +658,7 @@ class GroupEngine(
                     // Desktop reloads and resends; we will not risk a duplicate.
                     updateMessage(id, groupId, messageId, true) {
                         it.status = GroupChatStatus.FAILED
-                        it.error = "The message looks stuck in \"sending\" on this account. It was not resent automatically, to avoid sending it twice — open the account to check the chat."
+                        it.error = "Pesan ini kelihatan macet di \"mengirim\" pada akun ini. Tidak dikirim ulang otomatis supaya tidak dobel — buka akunnya untuk memeriksa chat."
                     }
                     return Outcome.Failed
                 }
@@ -666,12 +666,12 @@ class GroupEngine(
                     updateMessage(id, groupId, messageId, true) {
                         it.status = GroupChatStatus.NEEDS_LOGIN
                         it.error = result.optString("error").trim()
-                            .ifEmpty { "This account needs attention on its own page." }
+                            .ifEmpty { "Akun ini perlu perhatian di halamannya sendiri." }
                     }
                     return Outcome.Failed
                 }
                 else -> {
-                    val message = result.optString("error").trim().ifEmpty { "Reply error." }
+                    val message = result.optString("error").trim().ifEmpty { "Balasan error." }
                     updateMessage(id, groupId, messageId, true) {
                         it.status = if (isTimeoutMessage(message)) GroupChatStatus.TIMED_OUT
                         else GroupChatStatus.FAILED
@@ -684,17 +684,17 @@ class GroupEngine(
         updateMessage(id, groupId, messageId, true) {
             it.status = GroupChatStatus.TIMED_OUT
             it.error = if (lastRealText.isEmpty())
-                "No reply after 5 minutes. The prompt was sent — open the account to check the chat."
-            else "Still working after 5 minutes, so this may be a partial reply. Open the account to see the rest."
+                "Tidak ada balasan setelah 5 menit. Prompt-nya sudah terkirim — buka akunnya untuk memeriksa chat."
+            else "Masih bekerja setelah 5 menit, jadi ini mungkin balasan sebagian. Buka akunnya untuk melihat sisanya."
         }
         return Outcome.Failed
     }
 
     private fun isTimeoutMessage(m: String): Boolean =
-        m.contains("but no new reply was received") ||
-            m.contains("No new reply detected after sending") ||
-            m.contains("No send request detected") ||
-            m.contains("sending was not triggered automatically")
+        m.contains("tetapi tidak ada balasan baru yang diterima") ||
+            m.contains("Tidak ada balasan baru terdeteksi setelah mengirim") ||
+            m.contains("Tidak ada permintaan kirim terdeteksi") ||
+            m.contains("pengiriman tidak terpicu otomatis")
 
     private suspend fun waitForPage(id: String, view: WebView): Boolean {
         val start = System.currentTimeMillis()
