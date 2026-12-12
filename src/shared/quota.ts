@@ -113,22 +113,22 @@ export function formatRemainingExpiry(
   nowMs = Date.now()
 ): { text: string; tone: "ok" | "warn" | "danger" | "muted" } {
   if (sessionOnly) {
-    return { text: "Session cookie", tone: "muted" };
+    return { text: "Cookie sesi", tone: "muted" };
   }
   if (!expiresAtMs) {
-    return { text: "Expiry unknown", tone: "muted" };
+    return { text: "Kedaluwarsa tidak diketahui", tone: "muted" };
   }
   const diffMs = expiresAtMs - nowMs;
   if (diffMs <= 0) {
-    return { text: "Cookie expired", tone: "danger" };
+    return { text: "Cookie kedaluwarsa", tone: "danger" };
   }
   const hours = Math.floor(diffMs / 3600_000);
   if (hours < 24) {
-    return { text: `Expires in about ${Math.max(1, hours)} hours`, tone: "warn" };
+    return { text: `Kedaluwarsa dalam ±${Math.max(1, hours)} jam`, tone: "warn" };
   }
   const days = Math.floor(hours / 24);
   if (days <= 3) {
-    return { text: `${days} days remaining`, tone: "warn" };
+    return { text: `Sisa ${days} hari`, tone: "warn" };
   }
-  return { text: `${days} days remaining`, tone: "ok" };
+  return { text: `Sisa ${days} hari`, tone: "ok" };
 }

@@ -28,6 +28,8 @@ export interface MuseAccountRecord {
   createdAtMs: number;
   autoAlias: boolean;
   proxyUrl: string | null;
+  // VPN per akun: null = mati; kode negara/"AUTO" = Psiphon;
+  // "PROTON:<kode>" = Proton via wireproxy + config milik pengguna.
   vpnCountry?: string | null;
   timezone: string | null;
   avatarUrl: string | null;

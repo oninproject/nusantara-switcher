@@ -30,52 +30,52 @@ export const BUILTIN_SKILL_PRESETS: Array<{
 }> = [
   {
     id: "preset-concise-zh",
-    name: "Ultra-Concise Chinese",
+    name: "Bahasa Indonesia Super Ringkas",
     slug: "concise",
-    description: "Keep replies to conclusions and key points only — no greetings or preamble.",
-    category: "General",
+    description: "Balasan hanya kesimpulan dan poin penting — tanpa salam atau pembuka.",
+    category: "Umum",
     scope: "global",
-    content: "Always reply in Simplified Chinese; give conclusions, key reasons, and actionable plans directly, with no pleasantries or redundant preamble.",
+    content: "Selalu balas dalam Bahasa Indonesia; sampaikan kesimpulan, alasan utama, dan rencana yang bisa dijalankan langsung, tanpa basa-basi atau pembuka berlebih.",
   },
   {
     id: "preset-arch-review",
-    name: "Architecture & Risk Review",
+    name: "Tinjauan Arsitektur & Risiko",
     slug: "arch-review",
-    description: "Review from four angles: stability, edge cases, security, and performance.",
-    category: "Engineering",
+    description: "Tinjau dari empat sisi: stabilitas, kasus tepi, keamanan, dan kinerja.",
+    category: "Teknik",
     scope: "global",
     content:
-      "When analysing a technical proposal, prioritise edge cases, concurrency races, permission security, and resource usage; state trade-offs, potential risks, and actionable fixes clearly.",
+      "Saat menganalisis usulan teknis, utamakan kasus tepi, balapan konkurensi, keamanan izin, dan pemakaian sumber daya; sampaikan trade-off, risiko potensial, dan perbaikan yang bisa dijalankan dengan jelas.",
   },
   {
     id: "preset-fact-check",
-    name: "Cross-Check Facts",
+    name: "Cek Silang Fakta",
     slug: "fact-check",
-    description: "Point out flaws in earlier messages or premises first, then add new conclusions.",
-    category: "Review",
+    description: "Tunjukkan dulu kekeliruan di pesan atau premis sebelumnya, lalu tambahkan kesimpulan baru.",
+    category: "Tinjauan",
     scope: "group_chat",
     content:
-      "If the shared context or earlier members' messages contain factual errors, logical contradictions, flawed assumptions, or omissions, point them out and correct them one by one before giving your additional assessment.",
+      "Bila konteks bersama atau pesan anggota sebelumnya berisi kesalahan fakta, kontradiksi logika, asumsi keliru, atau kelalaian, tunjukkan dan betulkan satu per satu sebelum memberi penilaian tambahanmu.",
   },
   {
     id: "preset-deep-research",
-    name: "In-Depth Research Report",
+    name: "Laporan Riset Mendalam",
     slug: "research",
-    description: "Structured output: background, multi-dimension comparison table, key conclusions, and sources.",
-    category: "Research",
+    description: "Keluaran terstruktur: latar, tabel perbandingan multi-sisi, kesimpulan utama, dan sumber.",
+    category: "Riset",
     scope: "global",
     content:
-      "Answer as a structured research report: 1) Key conclusions summary (max 3); 2) Comparison table across key dimensions; 3) Risks and blind spots; 4) Recommended next steps.",
+      "Jawab sebagai laporan riset terstruktur: 1) Ringkasan kesimpulan utama (maks 3); 2) Tabel perbandingan sisi-sisi penting; 3) Risiko dan titik buta; 4) Langkah berikutnya yang disarankan.",
   },
   {
     id: "preset-code-refactor",
-    name: "Code Refactoring Expert",
+    name: "Ahli Refaktor Kode",
     slug: "refactor",
-    description: "Focus on readability, modularity, type safety, and minimal changes.",
-    category: "Engineering",
+    description: "Fokus pada keterbacaan, modularitas, keamanan tipe, dan perubahan minimal.",
+    category: "Teknik",
     scope: "muse_chat",
     content:
-      "When reviewing or refactoring code, follow the minimal-change principle: prioritise removing hidden bugs, edge-case flaws, and duplicated logic; keep interfaces backward compatible, and include notes on key changes and testing suggestions.",
+      "Saat meninjau atau merefaktor kode, ikuti prinsip perubahan minimal: utamakan membuang bug tersembunyi, cacat kasus tepi, dan logika ganda; jaga antarmuka tetap kompatibel ke belakang, sertakan catatan perubahan penting dan saran pengujian.",
   },
 ];
 
@@ -83,11 +83,11 @@ export function createDefaultBuiltinPlugins(nowMs = Date.now()): PluginRecord[] 
   return [
     {
       id: "builtin-auto-approve",
-      name: "Auto-Approve Tool Permissions",
+      name: "Persetujuan Izin Alat Otomatis",
       version: "1.0.0",
       description:
-        "Automatically detect one-time tool/command authorization popups on the Muse page and click “Allow”, while strictly blocking high-risk actions such as deleting, signing out, paying, or changing passwords.",
-      author: "Muse Switcher",
+        "Otomatis mendeteksi pop-up izin alat/perintah sekali pakai di halaman Muse dan mengklik “Allow”, sambil tegas memblokir aksi berisiko tinggi seperti menghapus, keluar akun, membayar, atau ganti kata sandi.",
+      author: "Nusantara Switcher",
       builtin: true,
       enabled: false,
       category: "automation",
@@ -100,11 +100,11 @@ export function createDefaultBuiltinPlugins(nowMs = Date.now()): PluginRecord[] 
     },
     {
       id: "builtin-quick-skill-palette",
-      name: "In-Page Skill Shortcuts (/slash)",
+      name: "Pintasan Skill di Halaman (/slash)",
       version: "1.0.0",
       description:
-        "Type / in the Muse composer to trigger global Skill and plugin shortcut completions, expand a skill template with one click, and inject quickly from the top-right corner.",
-      author: "Muse Switcher",
+        "Ketik / di kotak tulis Muse buat memicu pelengkap pintasan Skill global dan plugin, mengembangkan templat skill sekali klik, dan menyuntik cepat dari pojok kanan atas.",
+      author: "Nusantara Switcher",
       builtin: true,
       enabled: true,
       category: "prompt",
@@ -115,25 +115,25 @@ export function createDefaultBuiltinPlugins(nowMs = Date.now()): PluginRecord[] 
       slashCommands: [
         {
           command: "summary",
-          title: "Summarise Key Points",
-          description: "Distil the current content into 3–5 key conclusions",
-          template: "Distil the following content into 3–5 key conclusions and list any action items:\n\n{{input}}",
+          title: "Ringkas Poin Penting",
+          description: "Saring isi sekarang jadi 3–5 kesimpulan utama",
+          template: "Saring isi berikut jadi 3–5 kesimpulan utama dan daftar tindak lanjutnya:\n\n{{input}}",
         },
         {
           command: "translate",
-          title: "Chinese–English Translation",
-          description: "Auto-detect the language and provide a natural, fluent translation",
-          template: "Translate the following content naturally and fluently (Chinese to English; other languages to Simplified Chinese), keeping terminology accurate:\n\n{{input}}",
+          title: "Terjemahan Indonesia–Inggris",
+          description: "Deteksi bahasa otomatis dan beri terjemahan alami yang lancar",
+          template: "Terjemahkan isi berikut secara alami dan lancar (Indonesia ke Inggris; bahasa lain ke Bahasa Indonesia), jaga istilah tetap akurat:\n\n{{input}}",
         },
       ],
       updatedAtMs: nowMs,
     },
     {
       id: "builtin-conversation-exporter",
-      name: "Export Muse Chats to Markdown",
+      name: "Ekspor Chat Muse ke Markdown",
       version: "1.0.0",
-      description: "Extract the full message history of the current Muse conversation in one click and export it as a structured Markdown file or copy it to the clipboard.",
-      author: "Muse Switcher",
+      description: "Ambil riwayat pesan lengkap percakapan Muse sekarang sekali klik dan ekspor sebagai file Markdown terstruktur atau salin ke clipboard.",
+      author: "Nusantara Switcher",
       builtin: true,
       enabled: true,
       category: "automation",
@@ -145,10 +145,10 @@ export function createDefaultBuiltinPlugins(nowMs = Date.now()): PluginRecord[] 
     },
     {
       id: "builtin-custom-theme-css",
-      name: "Muse Page Layout & Style Enhancements",
+      name: "Peningkatan Tata Letak & Gaya Halaman Muse",
       version: "1.0.0",
-      description: "Safely inject custom CSS into the Muse page (e.g. wide chat, compact layout, hiding redundant banners).",
-      author: "Muse Switcher",
+      description: "Suntikkan CSS khusus dengan aman ke halaman Muse (mis. chat lebar, tata letak ringkas, sembunyikan banner berlebih).",
+      author: "Nusantara Switcher",
       builtin: true,
       enabled: false,
       category: "ui",
@@ -157,15 +157,15 @@ export function createDefaultBuiltinPlugins(nowMs = Date.now()): PluginRecord[] 
         maxWidthPx: 1080,
       },
       customCss:
-        "/* Muse 宽屏阅读增强 */\nmain [class*='max-w-'] { max-width: 1080px !important; }",
+        "/* Muse baca layar lebar */\nmain [class*='max-w-'] { max-width: 1080px !important; }",
       updatedAtMs: nowMs,
     },
     {
       id: "builtin-quota-keepalive",
-      name: "Background Keep-Alive & Quota Auto-Check",
+      name: "Jaga Aktif Latar & Cek Kuota Otomatis",
       version: "1.0.0",
-      description: "Periodically check the session validity and subscription/extra quota of signed-in Muse accounts, with same-proxy isolation to avoid rate limiting.",
-      author: "Muse Switcher",
+      description: "Berkala mengecek keabsahan sesi dan kuota langganan/ekstra akun Muse yang login, dengan pemisahan proxy sama buat menghindari pembatasan laju.",
+      author: "Nusantara Switcher",
       builtin: true,
       enabled: true,
       category: "automation",
@@ -217,12 +217,12 @@ export function ensureBuiltinPlugins(existing: PluginRecord[]): PluginRecord[] {
  */
 export function parseSkillMarkdown(
   raw: string,
-  fallbackName = "Unnamed skill",
+  fallbackName = "Skill tanpa nama",
   sourcePath: string | null = null
 ): Omit<SkillRecord, "id" | "updatedAtMs"> {
   const text = raw.replace(/^\uFEFF/, "").trim();
   if (!text) {
-    throw new Error("SKILL.md content is empty");
+    throw new Error("Isi SKILL.md kosong");
   }
 
   let frontmatter: Record<string, string> = {};
@@ -255,14 +255,14 @@ export function parseSkillMarkdown(
   name = name.slice(0, 48);
 
   const description = (frontmatter.description || "").trim().slice(0, 160);
-  const category = (frontmatter.category || "Custom").trim().slice(0, 24);
+  const category = (frontmatter.category || "Khusus").trim().slice(0, 24);
   const rawScope = (frontmatter.scope || "global").trim().toLowerCase();
   const scope: SkillScope =
     rawScope === "muse_chat" || rawScope === "group_chat" ? rawScope : "global";
   const slug = slugifySkillName(frontmatter.slug || name);
   const content = body.slice(0, 6000);
   if (!content) {
-    throw new Error(`Skill "${name}" is missing its instruction body`);
+    throw new Error(`Skill "${name}" tidak punya isi instruksi`);
   }
 
   return {
@@ -319,14 +319,14 @@ export function validateAndNormalizePluginManifest(rawJson: string): PluginRecor
   try {
     parsed = JSON.parse(rawJson.trim());
   } catch (err) {
-    throw new Error(`Invalid plugin JSON syntax: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(`Sintaks JSON plugin tidak valid: ${err instanceof Error ? err.message : String(err)}`);
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("Plugin manifest must be a JSON object");
+    throw new Error("Manifest plugin harus berupa objek JSON");
   }
   const obj = parsed as Record<string, unknown>;
   const name = typeof obj.name === "string" ? obj.name.trim().slice(0, 48) : "";
-  if (!name) throw new Error("Plugin is missing a valid name field");
+  if (!name) throw new Error("Plugin tidak punya kolom nama yang valid");
 
   const rawId = typeof obj.id === "string" ? obj.id.trim() : "";
   const id =
@@ -336,7 +336,7 @@ export function validateAndNormalizePluginManifest(rawJson: string): PluginRecor
 
   const version = typeof obj.version === "string" && obj.version.trim() ? obj.version.trim().slice(0, 24) : "1.0.0";
   const description = typeof obj.description === "string" ? obj.description.trim().slice(0, 240) : "";
-  const author = typeof obj.author === "string" && obj.author.trim() ? obj.author.trim().slice(0, 48) : "Custom";
+  const author = typeof obj.author === "string" && obj.author.trim() ? obj.author.trim().slice(0, 48) : "Khusus";
 
   const rawCat = typeof obj.category === "string" ? obj.category.trim().toLowerCase() : "bundle";
   const category: PluginRecord["category"] =
@@ -382,13 +382,13 @@ export function validateAndNormalizePluginManifest(rawJson: string): PluginRecor
       try {
         parsedUrl = new URL(wUrl);
       } catch {
-        throw new Error(`Invalid URL format for webhook "${wName}"`);
+        throw new Error(`Format URL webhook "${wName}" tidak valid`);
       }
       const isLocalHttp =
         parsedUrl.protocol === "http:" &&
         ["localhost", "127.0.0.1", "::1", "[::1]"].includes(parsedUrl.hostname.toLowerCase());
       if (parsedUrl.protocol !== "https:" && !isLocalHttp) {
-        throw new Error(`Webhook "${wName}" only allows https:// or local http://localhost`);
+        throw new Error(`Webhook "${wName}" hanya boleh https:// atau http://localhost lokal`);
       }
       const method = String(wh.method ?? "POST").toUpperCase() === "GET" ? "GET" : "POST";
       const insertRaw = String(wh.insertMode ?? "append_composer");
@@ -438,7 +438,7 @@ export function validateAndNormalizePluginManifest(rawJson: string): PluginRecor
   }
 
   if (!customCss && slashCommands.length === 0 && webhooks.length === 0 && bundledSkills.length === 0) {
-    throw new Error("A custom plugin must include at least one of customCss, slashCommands, webhooks, or bundledSkills");
+    throw new Error("Plugin khusus harus berisi minimal satu dari customCss, slashCommands, webhooks, atau bundledSkills");
   }
 
   return {
@@ -465,28 +465,28 @@ export function validateAndNormalizePluginManifest(rawJson: string): PluginRecor
 export const SAMPLE_CUSTOM_PLUGIN_MANIFEST = JSON.stringify(
   {
     id: "muse-dev-toolkit",
-    name: "Muse Developer Productivity Kit",
+    name: "Kit Produktivitas Pengembang Muse",
     version: "1.0.0",
-    author: "Community",
+    author: "Komunitas",
     category: "bundle",
-    description: "Includes a code-review slash command, compact-reading CSS, and a PR review skill pack.",
-    customCss: "/* 更紧凑的对话行高 */\nmain p { line-height: 1.62; }",
+    description: "Berisi perintah slash tinjauan kode, CSS baca ringkas, dan paket skill tinjauan PR.",
+    customCss: "/* Tinggi baris percakapan lebih ringkas */\nmain p { line-height: 1.62; }",
     slashCommands: [
       {
         command: "pr-review",
-        title: "Review PR Changes",
-        description: "Output code review feedback by severity",
+        title: "Tinjau Perubahan PR",
+        description: "Keluarkan masukan tinjauan kode berdasarkan tingkat keparahan",
         template:
-          "Review the following code changes, categorised as [Blocking issues / Potential risks / Style suggestions], and provide fix code:\n\n{{input}}",
+          "Tinjau perubahan kode berikut, kelompokkan sebagai [Masalah penghambat / Risiko potensial / Saran gaya], dan beri kode perbaikannya:\n\n{{input}}",
       },
     ],
     bundledSkills: [
       {
-        name: "Strict Type-Checking Mindset",
+        name: "Pola Pikir Cek Tipe Ketat",
         slug: "strict-types",
-        description: "Explicitly validate null values, error paths, and edge-case types when answering programming questions.",
-        category: "Engineering",
-        content: "When writing or analysing code, explicitly check null/undefined, async exceptions, and concurrency races — never omit error handling.",
+        description: "Periksa eksplisit nilai null, jalur error, dan tipe kasus tepi saat menjawab pertanyaan pemrograman.",
+        category: "Teknik",
+        content: "Saat menulis atau menganalisis kode, periksa eksplisit null/undefined, pengecualian async, dan balapan konkurensi — jangan pernah lewatkan penanganan error.",
       },
     ],
   },
