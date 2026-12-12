@@ -467,7 +467,7 @@ function renderTopBar(): string {
         ? `<button class="btn sm primary" id="btn-top-primary-cta" data-no-drag="1">${ICO.plus} New Skill</button>`
         : `<button class="btn sm primary" id="btn-top-primary-cta" data-no-drag="1">${ICO.plus} Install plugin</button>`;
   } else if (sec === "sync" || sec === "settings") {
-    primaryCta = `<button class="btn sm" id="btn-back-workspace" data-no-drag="1">Back to workspace</button>`;
+    primaryCta = `<button class="btn sm" id="btn-back-workspace" data-no-drag="1">Kembali ke Akun</button>`;
   }
 
   const pendingAuthIds = new Set(
@@ -485,18 +485,18 @@ function renderTopBar(): string {
         }
         <div class="brand-pill">
           <div class="brand-mark">${BRAND_LOGO_SVG}</div>
-          <span class="brand-name">Muse Switcher</span>
+          <span class="brand-name">Nusantara Switcher</span>
         </div>
       </div>
 
       <nav class="topbar-nav" data-no-drag="1">
         <button class="nav-pill ${sec === "dashboard" ? "active" : ""}" data-nav="dashboard">
           ${ICO.home}
-          <span>Dashboard</span>
+          <span>Beranda</span>
         </button>
         <button class="nav-pill ${sec === "accounts" ? "active" : ""}" data-nav="accounts">
           ${ICO.layers}
-          <span>Workspace</span>
+          <span>Akun</span>
           ${
             pendingAuthCount > 0
               ? `<span class="nav-alert-pill" title="${pendingAuthCount} accounts awaiting confirmation/approval">${pendingAuthCount} awaiting confirmation</span>`
@@ -507,21 +507,21 @@ function renderTopBar(): string {
         </button>
         <button class="nav-pill ${sec === "groups" ? "active" : ""}" data-nav="groups">
           ${ICO.groups}
-          <span>Group chats</span>
+          <span>Grup Chat</span>
           ${snapshot.groupChats.length > 0 ? `<span class="nav-count">${snapshot.groupChats.length}</span>` : ""}
         </button>
         <button class="nav-pill ${sec === "skills_plugins" ? "active" : ""}" data-nav="skills_plugins">
           ${ICO.puzzle}
-          <span>Skills & plugins</span>
+          <span>Skill & Plugin</span>
         </button>
       </nav>
 
       <div class="topbar-right">
         ${updateBtnHtml}
         <button class="top-icon-btn ${snapshot.relayState?.running ? "has-online-dot" : ""}" id="btn-open-relay-modal" data-no-drag="1" title="${snapshot.relayState?.running ? "Phone Link running · Click to view QR pairing" : "Phone Link (Muse Relay) · Scan with your phone to connect multiple Muse accounts"}">${ICO.phone}</button>
-        <button class="top-icon-btn ${sec === "sync" ? "active" : ""}" data-nav="sync" data-no-drag="1" title="Encrypted backup & WebDAV sync">${ICO.sync}</button>
-        <button class="top-icon-btn ${sec === "settings" ? "active" : ""}" data-nav="settings" data-no-drag="1" title="Preferences & check for updates">${ICO.settings}</button>
-        <button class="top-icon-btn" id="btn-toggle-theme" data-no-drag="1" title="Switch light/dark theme">${isDark ? ICO.sun : ICO.moon}</button>
+        <button class="top-icon-btn ${sec === "sync" ? "active" : ""}" data-nav="sync" data-no-drag="1" title="Cadangan terenkripsi & sinkron WebDAV">${ICO.sync}</button>
+        <button class="top-icon-btn ${sec === "settings" ? "active" : ""}" data-nav="settings" data-no-drag="1" title="Pengaturan & cek pembaruan">${ICO.settings}</button>
+        <button class="top-icon-btn" id="btn-toggle-theme" data-no-drag="1" title="Ganti tema terang/gelap">${isDark ? ICO.sun : ICO.moon}</button>
         <div class="top-divider"></div>
         ${primaryCta}
       </div>
@@ -847,7 +847,7 @@ function renderSidebar(): string {
     return `
       <aside class="sidebar ${collapsedCls}">
         <button class="sidebar-nav-item ${snapshot.activeSection === "dashboard" ? "active" : ""}" data-nav="dashboard">
-          <span class="sidebar-nav-left">${ICO.home}<span>Dashboard</span></span>
+          <span class="sidebar-nav-left">${ICO.home}<span>Beranda</span></span>
         </button>
         <div class="sidebar-top">
           <div class="search-box">
