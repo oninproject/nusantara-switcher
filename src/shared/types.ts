@@ -28,6 +28,7 @@ export interface MuseAccountRecord {
   createdAtMs: number;
   autoAlias: boolean;
   proxyUrl: string | null;
+  vpnCountry?: string | null;
   timezone: string | null;
   avatarUrl: string | null;
   quotaText: string | null;
