@@ -394,7 +394,7 @@ class MainActivity : Activity() {
         addRow(snap.extraLabel, snap.extraValue, snap.extraSubtext, snap.extraRemainingPercent)
         col.addView(ui.mutedLabel(
             "◷ " + (if (webViews.quota.isRefreshing(acc.id)) "Memuat ulang… · " else "") +
-                Diperiksa " + ui.relativeTime(snap.checkedAt), 12f
+                "Diperiksa " + ui.relativeTime(snap.checkedAt), 12f
         ))
         return col
     }
