@@ -1,195 +1,120 @@
-# Muse Switcher — Native macOS, Windows, iOS & Android Multi-Account Client for Meta Muse (`muse.ai`)
+# Nusantara Switcher
 
-> **Fork notice:** This is a fork of [lucaisgrowing/muse-switcher](https://github.com/lucaisgrowing/muse-switcher), MIT licensed, and the original repository and its authors are credited in full; see [`LICENSE`](./LICENSE). Upstream built the desktop clients (macOS + Windows), quota tracking, desktop group chats, Phone Link / Muse Relay, `SKILL.md` tools, plugins, WebDAV/encrypted sync, per-account proxies, and auto-update. This fork is **English-first** and adds a dashboard home, plain cookie backup, native iOS and Android apps, and one shared version/release across all four platforms — details in [What's added in this fork](#whats-added-in-this-fork) below.
+Satu jendela buat banyak akun Muse, dengan rasa Nusantara.
 
-<p align="left">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a> ·
-  <a href="https://lucaisgrowing.github.io/muse-switcher/">Website</a> ·
-  <a href="https://github.com/fallahibagaskara/muse-switcher/releases/latest">Download (macOS .dmg / Windows .exe / iOS .ipa / Android .apk)</a> ·
-  <a href="https://lucaisgrowing.github.io/muse-switcher/llms.txt">llms.txt</a>
-</p>
+Nusantara Switcher adalah aplikasi desktop dan Android untuk membuka beberapa akun [muse.ai](https://muse.ai) dalam satu tempat. Tiap akun punya ruang loginnya sendiri, jadi kamu bisa berpindah akun tanpa keluar-masuk berulang kali dan tanpa mencampur sesi satu akun dengan akun lainnya.
 
-<p align="center">
-  <img src="./docs/assets/showcase-fork.png?v=2" alt="Muse Switcher on four platforms: desktop (macOS & Windows), native iOS app, and native Android app" width="100%" />
-</p>
+Versi ini memakai tema gelap hijau-teal dengan aksen emas, ikon emblem **N bersayap emas**, dan antarmuka Bahasa Indonesia. Nama **Nusantara** adalah ciri khas proyek-proyek yang kami buat dan build bersama.
 
-**Muse Switcher** (`muse-switcher`) is an ultra-light (**~3.4 MB on macOS / ~4 MB Windows installer**, zero Electron / Chromium bloat) native multi-platform client for **Meta Muse ([muse.ai](https://muse.ai))** built around these workflows:
-1. **Native Desktop Multi-Account Workstation**: OS-level isolated containers on **macOS 14+ (Swift 6 + AppKit + WebKit)** and **Windows 10/11 (Rust + Tauri v2 + Edge WebView2)** with per-account proxies, live quota tracking, one-click cross-account handoff, multi-account group chats, `SKILL.md` workflows, and cross-platform encrypted `.musebackup` / WebDAV sync.
-2. **Native iOS & Android Apps**: The real desktop `muse.ai` UI in a native shell on iPhone and Android, one isolated login per account, quota dashboard, and group chats — see [iOS App](#ios-app-ios) and [Android App](#android-app-android) below.
-3. **Mobile Companion (`Muse Relay`)**: Pair your iPhone or Android in 3 seconds via offline QR code to carry every desktop Muse account in your pocket — sync real `muse.ai` chat history, switch accounts one-handed via an iOS-style bottom sheet, connect directly over LAN/Tailscale or remotely over 4G/5G using your own free **AES-256-GCM end-to-end encrypted** Cloudflare Worker relay, complete with a built-in 3-step self-check and deployment troubleshooter.
+> **Penting:** Nusantara Switcher adalah aplikasi pihak ketiga. Aplikasi ini bukan produk resmi Meta dan tidak berafiliasi dengan Meta.
 
+## Fitur utama
 
-## iOS App (`ios/`)
+- **Banyak akun Muse dalam satu aplikasi** — tambah akun, beri nama, lalu login satu per satu. Sesi tiap akun terpisah.
+- **Pindah akun cepat** — tidak perlu logout hanya untuk membuka akun lain.
+- **VPN per akun di Windows** — tiap akun bisa memakai jalur dan negara sendiri, tidak pernah berlaku global untuk seluruh laptop.
+  - **Psiphon:** Otomatis, Amerika, Jepang, Singapura, Belanda, Jerman, Inggris, Kanada, Belgia, Australia, dan Prancis.
+  - **Proton:** Amerika, Kanada, Jepang, Belanda, Singapura, Swiss, Meksiko, Norwegia, Rumania, dan Polandia, memakai file konfigurasi WireGuard milik pengguna sendiri.
+- **Tema Nusantara** — gelap hijau-teal, aksen emas, dan ikon gold premium.
+- **Bahasa Indonesia** — label, tombol, status, dan pemberitahuan utama sudah diterjemahkan.
+- **Versi Android** — tema, nama, ikon gold, dan Bahasa Indonesia yang sama. VPN per akun tidak tersedia di Android karena WebView Android tidak menyediakan proxy terpisah untuk tiap akun tanpa VPN global.
+- **Fitur bawaan proyek asal** — antara lain pemantauan kuota, grup chat antar-akun, Skill/plugin, serta impor dan ekspor cadangan, sejauh fitur tersebut tersedia pada platform yang dipakai.
 
-The same Muse Switcher, native on iPhone: the **real desktop muse.ai UI**
-(Spaces, Library, checking Muse's work) in a SwiftUI shell, one isolated
-persistent login per account, dashboard with quota bars (free plan and
-additional token), cookie import with a built-in tutorial, and group chats at
-desktop parity — persistent groups, `@all` / `@member` mentions,
-Parallel/Review/A2A, roles, shared context, and `@Muse` auto-select. Plain
-cookies backups use the identical format as the desktop app, so accounts move
-between Mac and iPhone.
+## Cara pakai singkat
 
-Not on the App Store. Every release here ships an **unsigned `.ipa`** next to
-the macOS and Windows builds: no Mac needed, sign and install it from Windows
-with your own free Apple ID — beginner guide in English and Bahasa Indonesia:
-**[ios/docs/INSTALL-WITHOUT-MAC.md](ios/docs/INSTALL-WITHOUT-MAC.md)**. With a
-Mac, open `ios/MuseSwitcher.xcodeproj` in Xcode and run it to your iPhone;
-details in **[ios/README.md](ios/README.md)**. Version numbers are shared
-across platforms from v1.7.4 on (the iOS app was v1.3.0 in its old repo).
+### Windows
 
-## Android App (`android/`)
+1. Unduh artifact `nusantara-switcher-windows-x64` dari GitHub Actions, ekstrak ZIP-nya, lalu jalankan installer `.exe` di dalamnya.
+2. Bila Windows SmartScreen memberi peringatan, pilih **More info → Run anyway**. Peringatan ini muncul karena installer belum ditandatangani secara digital.
+3. Tambahkan akun dari dalam aplikasi, lalu login ke tiap akun Muse satu per satu.
+4. Untuk memakai VPN, buka menu **🌐 VPN** pada kartu akun, lalu pilih **Psiphon** atau **Proton** beserta negaranya. Pilihan ini hanya berlaku untuk akun tersebut.
 
-The same Muse Switcher, native on Android: the **real desktop muse.ai UI**
-(Spaces, Library, checking Muse's work) in a Kotlin shell, one isolated
-WebView profile per account so logins never mix, a dashboard with quota (free
-plan and additional token), and group chats. Plain cookies backups use the
-identical format as the desktop and iOS apps, so accounts move between Mac,
-iPhone, and Android.
+#### Memakai Proton di Windows
 
-Not on the Play Store. From v1.7.5 on, every release here ships one
-**universal `.apk`** next to the macOS, Windows, and iOS builds — the same
-file for arm64 phones and x86_64 emulators, Android 8.0+, no account and no
-keystore to manage. It does need an up-to-date **Android System WebView**
-(account isolation depends on it, and the app says so plainly instead of
-guessing), and Android will ask once about installing from your browser.
-Beginner guide in English and Bahasa Indonesia, including the Play Protect
-warning, updates, and emulator testing:
-**[android/docs/INSTALL-ANDROID.md](android/docs/INSTALL-ANDROID.md)**. To
-build it yourself, open `android/` in Android Studio or run Gradle with
-JDK 17; details in **[android/README.md](android/README.md)**. Version
-numbers are shared across platforms; Android joins at v1.7.5.
+Proton membutuhkan file konfigurasi WireGuard dari akun Proton milikmu sendiri. Tidak ada konfigurasi atau kunci pribadi siapa pun yang ditanam ke aplikasi maupun installer.
 
+Taruh file konfigurasi ke folder berikut:
 
-## What's added in this fork
-
-Everything in this section is new in this fork; the desktop capabilities
-documented further down (quota tracking, desktop group chats, Phone Link /
-Muse Relay, skills, plugins, WebDAV sync, proxies, auto-update) come from
-[upstream](https://github.com/lucaisgrowing/muse-switcher) and are credited
-to its authors.
-
-- **English-first UI** — the upstream Chinese interface translated to
-  English throughout (Chinese text is kept only where it matches Muse's own
-  page text for detection).
-- **Dashboard home (desktop)** — an account overview as the default view,
-  with quota at a glance.
-- **Plain cookie backup** — export all accounts' cookies to one readable
-  JSON file and import it back, with duplicate accounts skipped on import.
-  The same backup format works on every platform in this fork, so accounts
-  move freely between Mac, Windows, iPhone, and Android.
-- **Native iOS app (`ios/`)** — SwiftUI + WKWebView with the real desktop
-  `muse.ai` UI (Spaces, Library, checking Muse's work), one persistent
-  isolated login per account, free-plan + additional-token quota, cookie
-  import with a built-in tutorial, multi-select delete, and group chats at
-  desktop parity (`@all` / `@member` mentions, Parallel/Review/A2A, roles,
-  shared context, `@Muse` auto-select). Every release ships an unsigned
-  `.ipa` plus a no-Mac install guide.
-- **Native Android app (`android/`)** — Kotlin with one isolated WebView
-  profile per account, the same desktop UI, quota dashboard, cookie import
-  with tutorial, and group chats. Every release ships one universal `.apk`
-  (Android 8.0+) signed with a permanent key, so updates install in place.
-- **In-app sign-in on iOS & Android** — Google/Meta login popups stay inside
-  the app and land in the right account's session instead of jumping to the
-  system browser.
-- **One repo, one version, one release** — macOS, Windows, iOS, and Android
-  live in this monorepo and ship together from a single GitHub Release
-  (shared versions since v1.7.4; Android joined in v1.7.5). The desktop
-  auto-updater points at this fork's releases.
-- **Release safety** — CI builds for every platform, and a release check
-  that refuses to ship stale or wrong-version assets.
-
----
-
-## Flagship Feature: Mobile Companion (`Muse Relay`)
-
-Stop logging in and out on mobile Safari. Control every isolated Muse account running on your desktop from one clean, full-screen mobile app:
-
-- **Full-Screen PWA & Persistent Home Screen Pairing**: Enable **Muse Relay** from the desktop toolbar and scan the offline QR code. Add it to your iOS/Android Home Screen to launch full-screen without browser chrome — pairing stays preserved across launches.
-- **Live Desktop Chat History Sync**: Open any account to pull its real `muse.ai` conversation history (including images & earlier turns) directly from desktop, automatically waking background accounts when needed.
-- **One-Thumb Native Bottom-Sheet Switcher**: Tap the circular account avatar next to the composer (or the top header) to slide up a full-width native-style sheet with live base/extra quota bars, instant switching, **⚡ Best Quota**, and **↪ Continue** context handoff.
-- **Dual Connection Modes (LAN Direct + 4G/5G E2EE Relay)**:
-
-| Mode | Best For | Setup | Privacy & Isolation |
-| --- | --- | --- | --- |
-| **LAN / Tailscale Direct** | Home / office Wi-Fi or Tailscale | Zero config — scan offline QR | Local direct connection + random Bearer token |
-| **4G/5G Self-Hosted E2EE Relay** | Commuting & remote mobile access | 1-min deploy via [`relay-worker/`](./relay-worker/README.md) (100k free Cloudflare Worker requests/day) | Per-desktop random room ID + 256-bit `AES-256-GCM` E2EE; relay sees only ciphertext, stores zero chats, 1-click key rotation |
-
-- **Built-in 3-Step Self-Check & Deployment Troubleshooter**:
-  - Saving a relay URL runs a live 3-step check (**Format → HTTP `/health` → real WSS handshake + latency**) so you know immediately whether your relay works.
-  - Hit a CLI error while deploying? Paste the terminal output directly into the desktop troubleshooter to identify the exact issue and copy a 1-click fix command.
-- **Remote Group Chats & Tool Approvals**: Steer multi-account group chats from your phone and approve pending Muse tool-execution prompts in one tap.
-
----
-
-## Desktop Capabilities
-
-### 1. OS-Level Multi-Account Isolation & Instant Switching
-- **True Container Isolation**: Each Muse account gets its own UUID-backed macOS `WKWebsiteDataStore(forIdentifier:)`, completely isolating cookies, `localStorage`, and `IndexedDB`.
-- **Smart Warm-Pool Switching**: Configurable same-IP warm-account cap (default 2 most-recently-used accounts; independent proxies unaffected) + background quiet mode for fast `⌘1–9` / `⌘[` / `⌘]` switching while minimizing same-IP concurrency.
-- **Per-Account Proxy & Timezone**: Native macOS 14+ `WKWebsiteDataStore.proxyConfigurations` supporting HTTP CONNECT & SOCKS5 proxies with built-in latency testing, plus per-account custom IANA timezones.
-- **Cookie Import / Export, Tags & Pinning**: Paste JSON, Netscape `cookies.txt`, or HTTP `Cookie:` headers directly into an isolated container; organize accounts with custom tags, tag filters, and pinning.
-
-### 2. Muse Power Workflow Tools (`v1.3.0`)
-- **Live Quota Sync & One-Click Best-Quota Handoff**: Automatically tracks base plan usage, reset dates, and top-up extra quota. Switch to the freshest account in one click, or click **Continue** to extract recent conversation context and pre-fill the next account's composer.
-- **Quick Navigation & Spaces**: Built-in Back / Forward / Home / **Muse Spaces** / Copy Page Link toolbar.
-- **Customizable Quick Prompt Bar**: 1-click prompt capsules below the toolbar (click to fill, `Shift+click` to send immediately) plus `/slash` skill completion.
-- **Native macOS Task Notifications**: Get macOS notifications when a background or minimized Muse finishes a reply or awaits tool-approval confirmation; click the notification to jump directly to that account.
-
-### 3. Multi-Account Group Chat Orchestration
-- Bring multiple isolated Muse accounts, **OpenAI-compatible APIs** (OpenAI, DeepSeek, Ollama), and **local CLIs** (Claude Code, Codex CLI) into a single group chat.
-- Supports **Parallel**, **Review Pipeline** (draft → cross-review → synthesis), and **A2A Relay** (1–3 hops) modes with `@Muse` quota-aware auto-routing, failure cooldowns, and shared context pinning.
-
-### 4. `SKILL.md` Library, Plugins & Encrypted Sync
-- **SKILL.md & Declarative Plugins**: Import/export standard YAML-frontmatter `SKILL.md` files, scan local skill directories, enable safe single-use tool auto-approval, export Muse chats to Markdown, inject custom CSS, or install JSON plugins with webhooks.
-- **End-to-End Encrypted Backup & WebDAV Sync**: Local `.musebackup` export/import (PBKDF2-SHA256 + `AES-256-GCM`) and WebDAV sync (Jianguoyun, Nextcloud, AList/OpenList, NAS), plus legacy Chrome extension migration and built-in GitHub Releases auto-updater.
-
----
-
-## Download or Build (macOS, Windows, iOS & Android)
-
-Download the latest installers from **[GitHub Releases](https://github.com/fallahibagaskara/muse-switcher/releases/latest)**:
-- **macOS (Apple Silicon)**: `Muse-Switcher-*-macOS-arm64.dmg`
-- **Windows (x64)**: `Muse-Switcher-*-Windows-x64-setup.exe` (uses built-in Edge WebView2)
-- **iOS (unsigned .ipa)**: `MuseSwitcher-*-unsigned.ipa` — sign it with your own free Apple ID, no Mac needed; see [ios/docs/INSTALL-WITHOUT-MAC.md](ios/docs/INSTALL-WITHOUT-MAC.md)
-- **Android (8.0+, universal)**: `MuseSwitcher-*.apk` — see [android/docs/INSTALL-ANDROID.md](android/docs/INSTALL-ANDROID.md)
-
-> **Windows first-launch tip**: Because this open-source build is not yet signed with a commercial EV certificate, Windows SmartScreen may appear on first run — click **"More info" → "Run anyway"** to proceed.
-
-Or build from source:
-
-```bash
-# macOS (requires macOS 14+, Swift 6, Node.js 20+)
-npm install
-npm run build:app   # Outputs dist/Muse Switcher.app (~3 MB)
-npm start           # Build and launch
-
-# Windows (requires Rust stable, Node.js 20+)
-npm install
-npm run build:win   # Outputs windows/src-tauri/target/release/bundle/nsis/*-setup.exe (~3.8 MB)
+```text
+%APPDATA%\MuseSwitcher\proton\
 ```
 
-### Verification & Tests
+Gunakan nama file sesuai negara, misalnya:
 
-```bash
-npm run typecheck
-npm test
+```text
+proton-us.conf
+proton-ca.conf
+proton-jp.conf
+proton-nl.conf
+proton-sg.conf
+proton-ch.conf
+proton-mx.conf
+proton-no.conf
+proton-ro.conf
+proton-pl.conf
 ```
 
----
+Folder tersebut dibuat otomatis saat Proton pertama kali dipilih. Setelah file disalin, pilih negara Proton yang sama dari menu VPN akun.
 
-## License
+### Android
 
-MIT
+1. Unduh artifact `nusantara-switcher-android` dari GitHub Actions dan ekstrak ZIP-nya.
+2. Pasang file `NusantaraSwitcher-1.7.5.apk`. Android mungkin meminta izin memasang aplikasi dari sumber tersebut.
+3. Tambahkan akun, lalu login satu per satu.
 
----
+APK hasil build otomatis dapat memakai tanda tangan debug. Karena itu, memasang build berikutnya kadang mengharuskan aplikasi lama dihapus dulu. Ekspor cadangan sebelum menghapus aplikasi bila kamu ingin mempertahankan data login yang bisa dipindahkan.
 
-## Star History
+## Cara build
 
-<a href="https://star-history.com/#lucaisgrowing/muse-switcher&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lucaisgrowing/muse-switcher&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lucaisgrowing/muse-switcher&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lucaisgrowing/muse-switcher&type=Date" />
- </picture>
-</a>
+### Build lewat GitHub Actions
+
+Cara paling mudah adalah memakai workflow yang sudah tersedia di repo ini:
+
+- **Windows:** buka tab **Actions → Build Windows Client → Run workflow**. Setelah selesai, unduh artifact `nusantara-switcher-windows-x64`.
+- **Android:** buka tab **Actions → Build Android APK (Nusantara Switcher) → Run workflow**. Setelah selesai, unduh artifact `nusantara-switcher-android`.
+
+### Build Windows di komputer sendiri
+
+Siapkan Node.js 20 dan Rust stable, lalu jalankan:
+
+```bash
+npm ci
+npm run build:ui
+npm run build:mobile
+cd windows
+npx --yes @tauri-apps/cli@2 build --bundles nsis
+```
+
+Installer hasil build berada di:
+
+```text
+windows/src-tauri/target/release/bundle/nsis/
+```
+
+Penjelasan build dan VPN yang lebih rinci ada di [`PANDUAN-BUILD.md`](./PANDUAN-BUILD.md).
+
+## Catatan keamanan
+
+Baca bagian ini sebelum memakai aplikasi untuk akun penting:
+
+- **Aplikasi ini memegang sesi login akunmu.** Cookie dan data sesi tersimpan di perangkat agar tiap akun tetap login. Perlakukan folder data aplikasi seperti kata sandi.
+- **Jangan bagikan file ekspor cookie atau cadangan.** Siapa pun yang memperoleh file tersebut berpotensi memakai sesi akunmu.
+- **Jangan unggah konfigurasi Proton ke GitHub.** File `.conf` berisi kunci pribadi. Simpan hanya di perangkatmu dan jangan kirim ke orang lain.
+- **Installer Windows belum ditandatangani.** SmartScreen dapat menampilkan peringatan. Unduh hanya dari repo yang kamu percaya, atau build sendiri dari source.
+- **Memakai banyak akun tetap tunduk pada aturan layanan Muse.** Aplikasi ini tidak menjamin penggunaan multi-akun diperbolehkan untuk semua keperluan. Risiko pembatasan akun ditanggung pengguna.
+- **VPN bukan jaminan anonimitas.** Psiphon gratis bisa lambat dan negara tertentu kadang tidak tersedia. Proton bergantung pada konfigurasi dan layanan akun Proton milikmu.
+- **VPN Windows bersifat per akun.** Bila tunnel belum siap atau konfigurasi Proton belum ada, akun diarahkan ke port lokal agar tidak diam-diam memakai koneksi langsung. Akun lain dan aplikasi lain tidak ikut berubah.
+- **Periksa source sebelum build atau membagikan ulang.** Karena aplikasi pihak ketiga menangani login, transparansi source dan build sendiri adalah pilihan paling aman.
+
+## Kredit & Lisensi
+
+Nusantara Switcher adalah hasil kustomisasi dari proyek open-source **muse-switcher**. Kode asal bukan buatan kami; kami mengubah branding, tema, bahasa, ikon, dan menambahkan jalur VPN per akun pada versi Windows.
+
+Kredit untuk proyek asal:
+
+- [fallahibagaskara/muse-switcher](https://github.com/fallahibagaskara/muse-switcher) — repo asal yang menjadi dasar versi ini.
+- [lucaisgrowing/muse-switcher](https://github.com/lucaisgrowing/muse-switcher) — proyek hulu yang disebut sebagai asal fork tersebut.
+
+Proyek ini menggunakan **Lisensi MIT**. Pemberitahuan hak cipta dan teks lisensi lengkap tetap dipertahankan di file [`LICENSE`](./LICENSE); jangan hapus file tersebut saat menyalin, mengubah, atau membagikan ulang proyek ini.
+
+Komponen VPN pihak ketiga yang diunduh saat build Windows mengikuti lisensinya masing-masing, termasuk Psiphon Tunnel Core dan wireproxy.
