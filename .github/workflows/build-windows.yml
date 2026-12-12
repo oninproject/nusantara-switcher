@@ -44,6 +44,15 @@ jobs:
           npm run build:ui
           npm run build:mobile
 
+      - name: Download Psiphon tunnel core (VPN per akun, resmi Psiphon-Labs, GPLv3)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "windows/src-tauri/resources" | Out-Null
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Psiphon-Labs/psiphon-tunnel-core-binaries/master/windows/psiphon-tunnel-core-i686.exe" -OutFile "windows/src-tauri/resources/psiphon-tunnel-core.exe"
+          $size = (Get-Item "windows/src-tauri/resources/psiphon-tunnel-core.exe").Length
+          Write-Host "Psiphon tunnel core: $size bytes"
+          if ($size -lt 10000000) { throw "Unduhan Psiphon tidak utuh" }
+
       - name: Build Windows NSIS installer
         shell: pwsh
         working-directory: windows
