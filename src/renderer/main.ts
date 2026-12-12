@@ -52,6 +52,25 @@ function avatarGradientFor(seed: string): string {
   return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
 }
 
+// VPN per akun (Psiphon): dipilih per akun, tidak pernah global.
+const VPN_NEGARA: Array<[string, string]> = [
+  ["AUTO", "Otomatis (tercepat)"],
+  ["US", "Amerika"],
+  ["JP", "Jepang"],
+  ["SG", "Singapura"],
+  ["NL", "Belanda"],
+  ["DE", "Jerman"],
+  ["GB", "Inggris"],
+  ["CA", "Canada"],
+  ["BE", "Belgia"],
+  ["AU", "Australia"],
+  ["FR", "Prancis"],
+];
+function vpnLabel(country?: string | null): string {
+  if (!country) return "Mati";
+  return VPN_NEGARA.find(([k]) => k === country)?.[1] || country;
+}
+
 type ModalState =
   | null
   | {
@@ -721,7 +740,7 @@ function renderAccountCard(acc: MuseAccountRecord, idx: number): string {
 
       <div class="acc-meta-row">
         ${acc.authState !== "logged_out" ? `<span class="badge ${expiry.tone}">${esc(expiry.text)}</span>` : `<span class="badge danger">Not signed in</span>`}
-        ${acc.proxyUrl ? `<span class="badge muted" title="${esc(acc.proxyUrl)}">Dedicated proxy</span>` : ""}
+        ${acc.vpnCountry ? `<span class="badge ok" title="VPN khusus akun ini (Psiphon)">🌐 VPN ${esc(vpnLabel(acc.vpnCountry))}</span>` : acc.proxyUrl ? `<span class="badge muted" title="${esc(acc.proxyUrl)}">Dedicated proxy</span>` : ""}
         ${botState === "working" ? `<span class="badge">Working</span>` : botState === "needs_auth" ? `<span class="badge warn">Awaiting authorization</span>` : isWarm ? `<span class="badge ok">Online</span>` : ""}
         ${isSyncing ? `<span class="badge muted">Syncing…</span>` : ""}
         ${(acc.tags || []).map((t) => `<span class="acc-tag-pill">${esc(t)}</span>`).join("")}
@@ -729,6 +748,13 @@ function renderAccountCard(acc: MuseAccountRecord, idx: number): string {
 
       <div class="acc-ops" data-stop-prop="1">
         <button class="btn xs ghost" data-edit-account="${esc(acc.id)}" title="Account settings / Tags / Proxy / Cookie">${ICO.sliders} Configure</button>
+        <label class="vpn-per-akun" title="VPN khusus akun ini saja (Psiphon), akun lain tidak ikut berubah">
+          <span>🌐 VPN</span>
+          <select class="select vpn-select" data-vpn-account="${esc(acc.id)}">
+            <option value="" ${!acc.vpnCountry ? "selected" : ""}>Mati</option>
+            ${VPN_NEGARA.map(([k, n]) => `<option value="${k}" ${acc.vpnCountry === k ? "selected" : ""}>${n}</option>`).join("")}
+          </select>
+        </label>
         <div class="spacer"></div>
         <button class="icon-op ${acc.pinned ? "active" : ""}" data-pin-account="${esc(acc.id)}" title="${acc.pinned ? "Unpin account" : "Pin account"}">${ICO.pin}</button>
         <button class="icon-op" data-copy-cookie="${esc(acc.id)}" title="Copy Cookie (Netscape)">${ICO.cookie}</button>
@@ -2755,6 +2781,14 @@ function bindEvents(): void {
       selectedAccountTag = el.dataset.filterTag || "";
       render();
     };
+  });
+
+  document.querySelectorAll<HTMLSelectElement>("[data-vpn-account]").forEach((el) => {
+    el.onchange = () => {
+      const country = el.value || null;
+      void runAction(() => api.setAccountVpn({ accountId: el.dataset.vpnAccount!, country }));
+    };
+    el.onclick = (e) => e.stopPropagation();
   });
 
   document.querySelectorAll<HTMLElement>("[data-pin-account]").forEach((el) => {

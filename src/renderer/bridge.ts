@@ -47,6 +47,7 @@ export interface MuseDesktopApi {
     pinned?: boolean;
   }) => Promise<ManagerSnapshot>;
   togglePinAccount: (accountId: string) => Promise<ManagerSnapshot>;
+  setAccountVpn: (payload: { accountId: string; country: string | null }) => Promise<ManagerSnapshot>;
   deleteAccount: (accountId: string) => Promise<ManagerSnapshot>;
   reorderAccounts: (orderedIds: string[]) => Promise<ManagerSnapshot>;
   clearAccountSession: (accountId: string) => Promise<ManagerSnapshot>;
@@ -240,6 +241,7 @@ export function createNativeMuseApi(): MuseDesktopApi {
     selectAccount: (accountId) => invoke("selectAccount", accountId),
     updateAccount: (payload) => invoke("updateAccount", payload),
     togglePinAccount: (accountId) => invoke("togglePinAccount", accountId),
+    setAccountVpn: (payload) => invoke("setAccountVpn", payload),
     deleteAccount: (accountId) => invoke("deleteAccount", accountId),
     reorderAccounts: (orderedIds) => invoke("reorderAccounts", orderedIds),
     clearAccountSession: (accountId) => invoke("clearAccountSession", accountId),
