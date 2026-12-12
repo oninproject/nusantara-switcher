@@ -20,7 +20,8 @@
     ],
     "resources": {
       "../../dist-mobile/**/*": "mobile/",
-      "resources/psiphon-tunnel-core.exe": "psiphon-tunnel-core.exe"
+      "resources/psiphon-tunnel-core.exe": "psiphon-tunnel-core.exe",
+      "resources/wireproxy.exe": "wireproxy.exe"
     },
     "windows": {
       "nsis": {
