@@ -38,8 +38,9 @@ pub struct MuseAccountRecord {
   #[serde(default)]
   pub auto_alias: bool,
   pub proxy_url: Option<String>,
-  /// VPN per akun (Psiphon): None = mati, Some("AUTO") = negara otomatis,
-  /// Some(kode negara) mis. "US"/"JP"/"SG". Tidak pernah global.
+  /// VPN per akun: None = mati; Some("AUTO")/Some(kode negara) = Psiphon;
+  /// Some("PROTON:<kode>") = Proton via wireproxy + file proton-<kode>.conf
+  /// milik pengguna di folder data aplikasi. Tidak pernah global.
   #[serde(default)]
   pub vpn_country: Option<String>,
   pub timezone: Option<String>,

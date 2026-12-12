@@ -38,6 +38,37 @@ const ACCOUNT_SUBBAR_HEIGHT: f64 = 78.0;
 const MAX_WARM_VIEWS: usize = 8;
 const AUTO_ROUTE_COOLDOWN_MS: i64 = 45_000;
 
+// Nama akun bawaan sekarang Bahasa Indonesia ("Akun 1", "Akun Muse 2").
+// Nama lama berbahasa Mandarin tetap dikenali supaya akun lama ikut
+// terdeteksi dan terganti nama otomatis saat email ketemu setelah login.
+fn is_default_account_alias(alias: &str) -> bool {
+  if alias.starts_with("待登录账号") || alias.starts_with("Muse 账号") {
+    return true;
+  }
+  // "Akun " / "Akun Muse " hanya dianggap bawaan bila sisanya angka,
+  // supaya nama manual seperti "Akun Utama" tidak ikut tertimpa.
+  for prefix in ["Akun Muse ", "Akun "] {
+    if let Some(rest) = alias.strip_prefix(prefix) {
+      if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+        return true;
+      }
+    }
+  }
+  false
+}
+
+// Ubah nama bawaan lama berbahasa Mandarin ke Bahasa Indonesia, nomornya
+// dipertahankan: "待登录账号 1" -> "Akun 1", "Muse 账号 2" -> "Akun Muse 2".
+fn localized_default_alias(alias: &str) -> Option<String> {
+  if let Some(rest) = alias.strip_prefix("待登录账号") {
+    return Some(format!("Akun{}", rest));
+  }
+  if let Some(rest) = alias.strip_prefix("Muse 账号") {
+    return Some(format!("Akun Muse{}", rest));
+  }
+  None
+}
+
 struct WarmEntry {
   account_id: String,
   webview_label: String,
@@ -59,7 +90,7 @@ struct InnerState {
   notice: Option<String>,
   update_state: UpdateState,
   warm_pool: HashMap<String, WarmEntry>,
-  /// Proses Psiphon per akun (VPN per akun, tidak pernah global).
+  /// Proses VPN per akun: Psiphon atau wireproxy/Proton (tidak pernah global).
   vpn_processes: HashMap<String, std::process::Child>,
   account_errors: HashMap<String, String>,
   account_bot_states: HashMap<String, String>,
@@ -441,22 +472,184 @@ impl AppManager {
     }
   }
 
-  fn psiphon_binary(app: &AppHandle) -> Option<PathBuf> {
+  fn bundled_binary(app: &AppHandle, name: &str) -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(res) = app.path().resource_dir() {
-      candidates.push(res.join("psiphon-tunnel-core.exe"));
-      candidates.push(res.join("resources").join("psiphon-tunnel-core.exe"));
+      candidates.push(res.join(name));
+      candidates.push(res.join("resources").join(name));
     }
     if let Ok(exe) = std::env::current_exe() {
       if let Some(dir) = exe.parent() {
-        candidates.push(dir.join("psiphon-tunnel-core.exe"));
-        candidates.push(dir.join("resources").join("psiphon-tunnel-core.exe"));
+        candidates.push(dir.join(name));
+        candidates.push(dir.join("resources").join(name));
       }
     }
     candidates.into_iter().find(|c| c.exists())
   }
 
-  /// Nyalakan mesin Psiphon khusus akun ini (negara pilihannya sendiri).
+  fn psiphon_binary(app: &AppHandle) -> Option<PathBuf> {
+    Self::bundled_binary(app, "psiphon-tunnel-core.exe")
+  }
+
+  /// Folder config Proton milik pengguna: <data aplikasi>\proton\
+  /// (profile_dir = <data>\profiles\<id akun>). Folder dibuat otomatis
+  /// beserta file panduan, supaya pengguna tahu harus menaruh config di mana.
+  /// Tidak ada config/kunci pribadi siapa pun yang ditanam di aplikasi.
+  fn proton_dir(profile_dir: &PathBuf) -> PathBuf {
+    let base = profile_dir
+      .parent()
+      .and_then(|p| p.parent())
+      .map(|p| p.to_path_buf())
+      .unwrap_or_else(|| profile_dir.clone());
+    let dir = base.join("proton");
+    let _ = fs::create_dir_all(&dir);
+    let panduan = dir.join("BACA-DULU.txt");
+    if !panduan.exists() {
+      let _ = fs::write(
+        &panduan,
+        "Taruh file config Proton (WireGuard) milikmu sendiri di folder ini,\r\n\
+         dengan nama persis seperti ini:\r\n\r\n\
+         proton-us.conf  (Amerika)     proton-ca.conf  (Kanada)\r\n\
+         proton-jp.conf  (Jepang)      proton-nl.conf  (Belanda)\r\n\
+         proton-sg.conf  (Singapura)   proton-ch.conf  (Swiss)\r\n\
+         proton-mx.conf  (Meksiko)     proton-no.conf  (Norwegia)\r\n\
+         proton-ro.conf  (Rumania)     proton-pl.conf  (Polandia)\r\n\r\n\
+         Config diunduh dari akun Proton VPN milikmu sendiri (WireGuard).\r\n\
+         File ini berisi kunci pribadi: jangan bagikan ke siapa pun.\r\n\
+         Setelah menaruh file, pilih Proton di menu VPN akun yang diinginkan.\r\n",
+      );
+    }
+    dir
+  }
+
+  fn proton_config_path(profile_dir: &PathBuf, code: &str) -> Option<PathBuf> {
+    let name = format!("proton-{}.conf", code.to_lowercase());
+    let mut candidates = vec![Self::proton_dir(profile_dir).join(&name)];
+    // Cadangan: di samping file aplikasi (seperti MultiChrome kemarin).
+    if let Ok(exe) = std::env::current_exe() {
+      if let Some(dir) = exe.parent() {
+        candidates.push(dir.join(&name));
+        candidates.push(dir.join("proton").join(&name));
+      }
+    }
+    candidates.into_iter().find(|c| c.exists())
+  }
+
+  async fn set_vpn_notice(&self, text: String) {
+    self.inner.lock().await.notice = Some(text);
+  }
+
+  /// Nyalakan Proton khusus akun ini via wireproxy: config WireGuard milik
+  /// pengguna + bagian [Socks5] port lokal akun ini. Fail-closed sama
+  /// seperti Psiphon: config/binary belum ada = akun tetap diarahkan ke
+  /// port lokal (tidak bocor) + pemberitahuan Bahasa Indonesia.
+  async fn ensure_proton_tunnel(
+    self: &Arc<Self>,
+    app: &AppHandle,
+    acc: &MuseAccountRecord,
+    profile_dir: &PathBuf,
+    code: &str,
+    port: u16,
+    proxy: String,
+  ) -> String {
+    let Some(binary) = Self::bundled_binary(app, "wireproxy.exe") else {
+      eprintln!("[vpn] wireproxy.exe tidak ditemukan untuk akun {}", acc.id);
+      self
+        .set_vpn_notice(
+          "Proton belum bisa nyala: mesin wireproxy tidak ditemukan di aplikasi. \
+           Akun ini tidak memakai koneksi langsung."
+            .into(),
+        )
+        .await;
+      return proxy;
+    };
+    let Some(user_conf) = Self::proton_config_path(profile_dir, code) else {
+      let dir = Self::proton_dir(profile_dir);
+      self
+        .set_vpn_notice(format!(
+          "Config Proton belum ada. Taruh file proton-{}.conf milikmu di folder {} \
+           lalu pilih lagi Proton di menu VPN akun ini. Akun ini tidak memakai koneksi langsung.",
+          code.to_lowercase(),
+          dir.display()
+        ))
+        .await;
+      return proxy;
+    };
+    let Ok(raw) = fs::read_to_string(&user_conf) else {
+      self
+        .set_vpn_notice(format!(
+          "Config Proton {} tidak bisa dibaca. Akun ini tidak memakai koneksi langsung.",
+          user_conf.display()
+        ))
+        .await;
+      return proxy;
+    };
+    // Salin config pengguna, buang bagian proxy lama bila ada, lalu tambahkan
+    // [Socks5] dengan port khusus akun ini.
+    let mut out = String::new();
+    let mut skip_section = false;
+    for line in raw.lines() {
+      let t = line.trim();
+      if t.starts_with('[') && t.ends_with(']') {
+        let sec = t[1..t.len() - 1].trim().to_lowercase();
+        skip_section = sec == "socks5" || sec == "http" || sec == "https";
+      }
+      if !skip_section {
+        out.push_str(line);
+        out.push('\n');
+      }
+    }
+    out.push_str(&format!("\n[Socks5]\nBindAddress = 127.0.0.1:{port}\n"));
+    // File runtime berisi kunci pribadi pengguna: ditulis di folder profil
+    // akun ini dan dihapus lagi begitu wireproxy jalan.
+    let runtime_conf = profile_dir.join("proton-wireproxy.conf");
+    if fs::write(&runtime_conf, out).is_err() {
+      return proxy;
+    }
+    let mut cmd = std::process::Command::new(&binary);
+    cmd.arg("-c")
+      .arg(&runtime_conf)
+      .current_dir(profile_dir)
+      .stdout(std::process::Stdio::null())
+      .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+      use std::os::windows::process::CommandExt;
+      cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    match cmd.spawn() {
+      Ok(child) => {
+        self.inner.lock().await.vpn_processes.insert(acc.id.clone(), child);
+      }
+      Err(e) => {
+        eprintln!("[vpn] gagal menjalankan wireproxy akun {}: {e}", acc.id);
+        let _ = fs::remove_file(&runtime_conf);
+        self
+          .set_vpn_notice(
+            "Proton gagal dijalankan. Akun ini tidak memakai koneksi langsung.".into(),
+          )
+          .await;
+        return proxy;
+      }
+    }
+    // Tunggu port SOCKS terbuka (maks ~20 detik).
+    for _ in 0..40 {
+      if std::net::TcpStream::connect_timeout(
+        &format!("127.0.0.1:{port}").parse().unwrap(),
+        Duration::from_millis(300),
+      )
+      .is_ok()
+      {
+        break;
+      }
+      tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    let _ = fs::remove_file(&runtime_conf);
+    proxy
+  }
+
+  /// Nyalakan VPN khusus akun ini: Psiphon, atau Proton bila pilihannya
+  /// "PROTON:<kode>" (diteruskan ke ensure_proton_tunnel).
   /// Mengembalikan URL proxy SOCKS lokal akun ini. Bila binary hilang/gagal,
   /// proxy tetap diarahkan ke port lokal (fail-closed: akun tidak bocor
   /// memakai koneksi langsung) dan pemanggil menampilkan pemberitahuan.
@@ -480,6 +673,11 @@ impl AppManager {
         return proxy;
       }
       st.vpn_processes.remove(&acc.id);
+    }
+    if let Some(code) = country.strip_prefix("PROTON:") {
+      return self
+        .ensure_proton_tunnel(app, acc, profile_dir, code, port, proxy)
+        .await;
     }
     let Some(binary) = Self::psiphon_binary(app) else {
       eprintln!("[vpn] psiphon-tunnel-core.exe tidak ditemukan untuk akun {}", acc.id);
@@ -609,7 +807,7 @@ impl AppManager {
       builder = builder.initialization_script(&muse_scripts::timezone_override_js(tz));
     }
     if acc.vpn_country.is_some() {
-      // VPN per akun: mesin Psiphon akun ini sendiri, negara pilihannya.
+      // VPN per akun: mesin Psiphon/wireproxy akun ini sendiri.
       let vpn_proxy = self.ensure_vpn_tunnel(app, &acc, &profile_dir).await;
       if let Ok(parsed_px) = Url::parse(&vpn_proxy) {
         builder = builder.proxy_url(parsed_px);
@@ -954,12 +1152,26 @@ impl AppManager {
         if can_update && st.store.accounts[idx].email.as_deref() != Some(email.as_str()) {
           st.store.accounts[idx].email = Some(email.clone());
           if st.store.accounts[idx].auto_alias
-            || st.store.accounts[idx].alias.starts_with("待登录账号")
-            || st.store.accounts[idx].alias.starts_with("Muse 账号")
+            || is_default_account_alias(&st.store.accounts[idx].alias)
           {
             st.store.accounts[idx].alias = email;
             st.store.accounts[idx].auto_alias = true;
           }
+          changed = true;
+        }
+      }
+
+      // Akun lama: nama bawaan Mandarin langsung di-Indonesia-kan, dan bila
+      // emailnya sudah tersimpan (sudah login) nama bawaan diganti email —
+      // walau email terdeteksi sama dengan yang tersimpan.
+      if let Some(localized) = localized_default_alias(&st.store.accounts[idx].alias) {
+        st.store.accounts[idx].alias = localized;
+        changed = true;
+      }
+      if is_default_account_alias(&st.store.accounts[idx].alias) {
+        if let Some(email) = st.store.accounts[idx].email.clone() {
+          st.store.accounts[idx].alias = email;
+          st.store.accounts[idx].auto_alias = true;
           changed = true;
         }
       }
@@ -1214,9 +1426,9 @@ impl AppManager {
           } else if let Some(em) = &email_hint {
             em.clone()
           } else if cookies.is_empty() {
-            format!("待登录账号 {count}")
+            format!("Akun {count}")
           } else {
-            format!("Muse 账号 {count}")
+            format!("Akun Muse {count}")
           };
           st.store.accounts.push(MuseAccountRecord {
             id: id.clone(),
@@ -1278,7 +1490,7 @@ impl AppManager {
           let idx = st.store.accounts.iter().position(|a| a.id == id).ok_or("账号不存在")?;
           if let Some(a) = arg0.get("alias").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
             let next: String = a.chars().take(48).collect();
-            if next != st.store.accounts[idx].alias && !next.starts_with("待登录账号") {
+            if next != st.store.accounts[idx].alias && !is_default_account_alias(&next) {
               st.store.accounts[idx].alias = next;
               st.store.accounts[idx].auto_alias = false;
             }
@@ -1371,9 +1583,12 @@ impl AppManager {
         let id = arg0.get("accountId").and_then(|v| v.as_str()).ok_or("缺少账号 ID")?.to_string();
         let country = arg0.get("country").and_then(|v| v.as_str()).map(str::trim)
           .filter(|s| !s.is_empty()).map(|s| s.to_uppercase());
-        let valid = ["AUTO","US","JP","CA","BE","NL","DE","GB","SG","AU","FR"];
+        // Psiphon: kode negara/"AUTO". Proton: "PROTON:<kode>" (config sendiri).
+        let valid = ["AUTO","US","JP","CA","BE","NL","DE","GB","SG","AU","FR",
+          "PROTON:US","PROTON:CA","PROTON:JP","PROTON:NL","PROTON:SG",
+          "PROTON:CH","PROTON:MX","PROTON:NO","PROTON:RO","PROTON:PL"];
         if let Some(c) = &country {
-          if !valid.contains(&c.as_str()) { return Err(format!("Negara VPN tidak dikenal: {c}")); }
+          if !valid.contains(&c.as_str()) { return Err(format!("Pilihan VPN tidak dikenal: {c}")); }
         }
         let is_fg;
         {
@@ -1387,7 +1602,10 @@ impl AppManager {
           is_fg = st.active_account_id.as_deref() == Some(id.as_str());
           st.notice = Some(match &country {
             None => "VPN akun dimatikan".into(),
-            Some(c) => format!("VPN akun dinyalakan: {c} (Psiphon, khusus akun ini)"),
+            Some(c) => match c.strip_prefix("PROTON:") {
+              Some(code) => format!("VPN akun dinyalakan: Proton {code} (khusus akun ini)"),
+              None => format!("VPN akun dinyalakan: {c} (Psiphon, khusus akun ini)"),
+            },
           });
         }
         let _ = self.ensure_account_view(app, &id, is_fg).await;
