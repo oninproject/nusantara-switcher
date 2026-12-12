@@ -463,7 +463,7 @@ pub struct AppSettings {
 }
 
 fn default_system() -> String {
-  "system".to_string()
+  "dark".to_string()
 }
 fn default_shortcut() -> String {
   "CommandOrControl+Shift+M".to_string()

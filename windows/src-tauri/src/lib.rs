@@ -61,7 +61,7 @@ pub fn run() {
 
       let mgr_tray = Arc::clone(&mgr);
       let mut tray_builder = TrayIconBuilder::new()
-        .tooltip("Muse Switcher")
+        .tooltip("Nusantara Switcher")
         .menu(&tray_menu)
         .on_menu_event(move |app_handle, ev| match ev.id().as_ref() {
           "tray_toggle" => toggle_main_window(app_handle),
@@ -94,7 +94,7 @@ pub fn run() {
       let _ = tray_builder.build(app)?;
 
       let main_window = tauri::window::WindowBuilder::new(app, "main")
-        .title("Muse Switcher")
+        .title("Nusantara Switcher")
         .inner_size(1360.0, 880.0)
         .min_inner_size(980.0, 640.0)
         .build()?;
