@@ -598,7 +598,7 @@ impl AppManager {
       label.clone(),
       tauri::WebviewUrl::External(url),
     )
-    .data_directory(profile_dir)
+    .data_directory(profile_dir.clone())
     .focused(foreground)
     .initialization_script(muse_scripts::BACKGROUND_RAF_INIT_JS)
     .initialization_script(muse_scripts::BACKGROUND_SUSPEND_INIT_JS)
