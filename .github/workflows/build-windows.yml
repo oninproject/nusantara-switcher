@@ -53,6 +53,19 @@ jobs:
           Write-Host "Psiphon tunnel core: $size bytes"
           if ($size -lt 10000000) { throw "Unduhan Psiphon tidak utuh" }
 
+      - name: Download wireproxy (Proton per akun, resmi windtf/wireproxy, ISC)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "windows/src-tauri/resources" | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/windtf/wireproxy/releases/download/v1.0.9/wireproxy_windows_amd64.tar.gz" -OutFile "$env:RUNNER_TEMP\wireproxy.tar.gz"
+          tar -xzf "$env:RUNNER_TEMP\wireproxy.tar.gz" -C "$env:RUNNER_TEMP"
+          $exe = Get-ChildItem -Path $env:RUNNER_TEMP -Filter "wireproxy.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "wireproxy.exe tidak ditemukan di arsip unduhan" }
+          Copy-Item -Path $exe.FullName -Destination "windows/src-tauri/resources/wireproxy.exe" -Force
+          $size = (Get-Item "windows/src-tauri/resources/wireproxy.exe").Length
+          Write-Host "wireproxy: $size bytes"
+          if ($size -lt 1000000) { throw "Unduhan wireproxy tidak utuh" }
+
       - name: Build Windows NSIS installer
         shell: pwsh
         working-directory: windows
