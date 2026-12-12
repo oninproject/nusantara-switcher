@@ -38,6 +38,10 @@ pub struct MuseAccountRecord {
   #[serde(default)]
   pub auto_alias: bool,
   pub proxy_url: Option<String>,
+  /// VPN per akun (Psiphon): None = mati, Some("AUTO") = negara otomatis,
+  /// Some(kode negara) mis. "US"/"JP"/"SG". Tidak pernah global.
+  #[serde(default)]
+  pub vpn_country: Option<String>,
   pub timezone: Option<String>,
   pub avatar_url: Option<String>,
   pub quota_text: Option<String>,

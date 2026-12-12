@@ -59,6 +59,8 @@ struct InnerState {
   notice: Option<String>,
   update_state: UpdateState,
   warm_pool: HashMap<String, WarmEntry>,
+  /// Proses Psiphon per akun (VPN per akun, tidak pernah global).
+  vpn_processes: HashMap<String, std::process::Child>,
   account_errors: HashMap<String, String>,
   account_bot_states: HashMap<String, String>,
   syncing_account_ids: HashSet<String>,
@@ -109,6 +111,7 @@ impl AppManager {
         notice: None,
         update_state: UpdateState::initial(app_version),
         warm_pool: HashMap::new(),
+        vpn_processes: HashMap::new(),
         account_errors: HashMap::new(),
         account_bot_states: HashMap::new(),
         syncing_account_ids: HashSet::new(),
@@ -420,6 +423,121 @@ impl AppManager {
     }
   }
 
+
+  /// Port SOCKS lokal khusus akun ini (stabil dari id akun).
+  fn vpn_port_for(account_id: &str) -> u16 {
+    let mut h: u32 = 2166136261;
+    for b in account_id.bytes() {
+      h ^= b as u32;
+      h = h.wrapping_mul(16777619);
+    }
+    19100 + (h % 400) as u16
+  }
+
+  fn stop_vpn_locked(st: &mut InnerState, account_id: &str) {
+    if let Some(mut child) = st.vpn_processes.remove(account_id) {
+      let _ = child.kill();
+      let _ = child.wait();
+    }
+  }
+
+  fn psiphon_binary(app: &AppHandle) -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(res) = app.path().resource_dir() {
+      candidates.push(res.join("psiphon-tunnel-core.exe"));
+      candidates.push(res.join("resources").join("psiphon-tunnel-core.exe"));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+      if let Some(dir) = exe.parent() {
+        candidates.push(dir.join("psiphon-tunnel-core.exe"));
+        candidates.push(dir.join("resources").join("psiphon-tunnel-core.exe"));
+      }
+    }
+    candidates.into_iter().find(|c| c.exists())
+  }
+
+  /// Nyalakan mesin Psiphon khusus akun ini (negara pilihannya sendiri).
+  /// Mengembalikan URL proxy SOCKS lokal akun ini. Bila binary hilang/gagal,
+  /// proxy tetap diarahkan ke port lokal (fail-closed: akun tidak bocor
+  /// memakai koneksi langsung) dan pemanggil menampilkan pemberitahuan.
+  async fn ensure_vpn_tunnel(
+    self: &Arc<Self>,
+    app: &AppHandle,
+    acc: &MuseAccountRecord,
+    profile_dir: &PathBuf,
+  ) -> String {
+    let country = acc.vpn_country.clone().unwrap_or_default();
+    let port = Self::vpn_port_for(&acc.id);
+    let proxy = format!("socks5://127.0.0.1:{port}");
+    {
+      let mut st = self.inner.lock().await;
+      let running = st
+        .vpn_processes
+        .get_mut(&acc.id)
+        .map(|c| matches!(c.try_wait(), Ok(None)))
+        .unwrap_or(false);
+      if running {
+        return proxy;
+      }
+      st.vpn_processes.remove(&acc.id);
+    }
+    let Some(binary) = Self::psiphon_binary(app) else {
+      eprintln!("[vpn] psiphon-tunnel-core.exe tidak ditemukan untuk akun {}", acc.id);
+      return proxy;
+    };
+    let data_dir = profile_dir.join("psiphon-data");
+    let _ = fs::create_dir_all(&data_dir);
+    let egress = if country == "AUTO" { "" } else { country.as_str() };
+    let config = json!({
+      "LocalHttpProxyPort": 0,
+      "LocalSocksProxyPort": port,
+      "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+      "SponsorId": "FFFFFFFFFFFFFFFF",
+      "EgressRegion": egress,
+      "RemoteServerListDownloadFilename": "remote_server_list",
+      "RemoteServerListSignaturePublicKey": "MIICIDANBgkqhkiG9w0BAQEFAAOCAg0AMIICCAKCAgEAt7Ls+/39r+T6zNW7GiVpJfzq/xvL9SBH5rIFnk0RXYEYavax3WS6HOD35eTAqn8AniOwiH+DOkvgSKF2caqk/y1dfq47Pdymtwzp9ikpB1C5OfAysXzBiwVJlCdajBKvBZDerV1cMvRzCKvKwRmvDmHgphQQ7WfXIGbRbmmk6opMBh3roE42KcotLFtqp0RRwLtcBRNtCdsrVsjiI1Lqz/lH+T61sGjSjQ3CHMuZYSQJZo/KrvzgQXpkaCTdbObxHqb6/+i1qaVOfEsvjoiyzTxJADvSytVtcTjijhPEV6XskJVHE1Zgl+7rATr/pDQkw6DPCNBS1+Y6fy7GstZALQXwEDN/qhQI9kWkHijT8ns+i1vGg00Mk/6J75arLhqcodWsdeG/M/moWgqQAnlZAGVtJI1OgeF5fsPpXu4kctOfuZlGjVZXQNW34aOzm8r8S0eVZitPlbhcPiR4gT/aSMz/wd8lZlzZYsje/Jr8u/YtlwjjreZrGRmG8KMOzukV3lLmMppXFMvl4bxv6YFEmIuTsOhbLTwFgh7KYNjodLj/LsqRVfwz31PgWQFTEPICV7GCvgVlPRxnofqKSjgTWI4mxDhBpVcATvaoBl1L/6WLbFvBsoAUBItWwctO2xalKxF5szhGm8lccoc5MZr8kfE0uxMgsxz4er68iCID+rsCAQM=",
+      "RemoteServerListUrl": "https://s3.amazonaws.com//psiphon/web/mjr4-p23r-puwl/server_list_compressed",
+      "DataStoreDirectory": data_dir.to_string_lossy(),
+      "UseIndistinguishableTLS": true
+    });
+    let config_path = profile_dir.join("psiphon-config.json");
+    if fs::write(&config_path, config.to_string()).is_err() {
+      return proxy;
+    }
+    let mut cmd = std::process::Command::new(&binary);
+    cmd.arg("-config").arg(&config_path)
+      .current_dir(profile_dir)
+      .stdout(std::process::Stdio::null())
+      .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+      use std::os::windows::process::CommandExt;
+      cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    match cmd.spawn() {
+      Ok(child) => {
+        self.inner.lock().await.vpn_processes.insert(acc.id.clone(), child);
+      }
+      Err(e) => {
+        eprintln!("[vpn] gagal menjalankan Psiphon akun {}: {e}", acc.id);
+        return proxy;
+      }
+    }
+    // Tunggu port SOCKS terbuka (maks ~45 detik); webview dibuat sesudahnya.
+    for _ in 0..90 {
+      if std::net::TcpStream::connect_timeout(
+        &format!("127.0.0.1:{port}").parse().unwrap(),
+        Duration::from_millis(300),
+      )
+      .is_ok()
+      {
+        break;
+      }
+      tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    proxy
+  }
+
   async fn ensure_account_view(
     self: &Arc<Self>,
     app: &AppHandle,
@@ -490,7 +608,13 @@ impl AppManager {
     if let Some(tz) = acc.timezone.as_deref().filter(|s| !s.trim().is_empty()) {
       builder = builder.initialization_script(&muse_scripts::timezone_override_js(tz));
     }
-    if let Some(px) = acc.proxy_url.as_deref().filter(|s| !s.trim().is_empty()) {
+    if acc.vpn_country.is_some() {
+      // VPN per akun: mesin Psiphon akun ini sendiri, negara pilihannya.
+      let vpn_proxy = self.ensure_vpn_tunnel(app, &acc, &profile_dir).await;
+      if let Ok(parsed_px) = Url::parse(&vpn_proxy) {
+        builder = builder.proxy_url(parsed_px);
+      }
+    } else if let Some(px) = acc.proxy_url.as_deref().filter(|s| !s.trim().is_empty()) {
       if let Ok(parsed_px) = Url::parse(px) {
         builder = builder.proxy_url(parsed_px);
       }
@@ -1103,6 +1227,7 @@ impl AppManager {
             created_at_ms: now_ms(),
             auto_alias: raw_alias.is_empty(),
             proxy_url,
+            vpn_country: None,
             timezone,
             avatar_url: None,
             quota_text: None,
@@ -1241,6 +1366,34 @@ impl AppManager {
         Ok(serde_json::to_value(self.persist_and_emit(app).await).unwrap())
       }
 
+
+      "setAccountVpn" => {
+        let id = arg0.get("accountId").and_then(|v| v.as_str()).ok_or("缺少账号 ID")?.to_string();
+        let country = arg0.get("country").and_then(|v| v.as_str()).map(str::trim)
+          .filter(|s| !s.is_empty()).map(|s| s.to_uppercase());
+        let valid = ["AUTO","US","JP","CA","BE","NL","DE","GB","SG","AU","FR"];
+        if let Some(c) = &country {
+          if !valid.contains(&c.as_str()) { return Err(format!("Negara VPN tidak dikenal: {c}")); }
+        }
+        let is_fg;
+        {
+          let mut st = self.inner.lock().await;
+          let idx = st.store.accounts.iter().position(|a| a.id == id).ok_or("账号不存在")?;
+          st.store.accounts[idx].vpn_country = country.clone();
+          Self::stop_vpn_locked(&mut st, &id);
+          if let Some(rem) = st.warm_pool.remove(&id) {
+            if let Some(wv) = app.get_webview(&rem.webview_label) { let _ = wv.close(); }
+          }
+          is_fg = st.active_account_id.as_deref() == Some(id.as_str());
+          st.notice = Some(match &country {
+            None => "VPN akun dimatikan".into(),
+            Some(c) => format!("VPN akun dinyalakan: {c} (Psiphon, khusus akun ini)"),
+          });
+        }
+        let _ = self.ensure_account_view(app, &id, is_fg).await;
+        Ok(serde_json::to_value(self.persist_and_emit(app).await).unwrap())
+      }
+
       "deleteAccount" => {
         let id = arg0.as_str().ok_or("缺少账号 ID")?.to_string();
         let prof_dir = {
@@ -1258,6 +1411,7 @@ impl AppManager {
             st.active_account_id = st.store.accounts.first().map(|a| a.id.clone());
             st.store.last_active_account_id = st.active_account_id.clone();
           }
+          Self::stop_vpn_locked(&mut st, &id);
           st.account_errors.remove(&id);
           st.account_bot_states.remove(&id);
           st.notice = Some("已删除账号及其隔离数据目录".into());
@@ -2392,6 +2546,7 @@ impl AppManager {
                 created_at_ms: item.saved_at,
                 auto_alias: false,
                 proxy_url: None,
+                vpn_country: None,
                 timezone: None,
                 avatar_url: None,
                 quota_text: None,
