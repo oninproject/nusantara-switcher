@@ -1,4 +1,4 @@
-name: Build Android App
+name: Build Android APK (Nusantara Switcher)
 
 # Builds an installable .apk on every change to android/, so the app can be
 # tested on a real phone from the workflow artifact before any release.
@@ -222,7 +222,7 @@ jobs:
 
           rm -rf dist-android
           mkdir -p dist-android
-          OUT="MuseSwitcher-${VER}.apk"
+          OUT="NusantaraSwitcher-${VER}.apk"
           cp "$APK" "dist-android/$OUT"
           (cd dist-android && sha256sum "$OUT" > "$OUT.sha256")
           echo "Built: dist-android/$OUT"
@@ -234,6 +234,6 @@ jobs:
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: muse-switcher-android
+          name: nusantara-switcher-android
           path: dist-android/*
           if-no-files-found: error
