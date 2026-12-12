@@ -221,7 +221,7 @@ async function invoke<T>(method: string, ...args: unknown[]): Promise<T> {
   if (tauriInvoke) {
     return await tauriInvoke<T>("muse_dispatch", { method, args });
   }
-  throw new Error("Please run in the Muse Switcher desktop app");
+  throw new Error("Jalankan di aplikasi desktop Nusantara Switcher ya");
 }
 
 export function createNativeMuseApi(): MuseDesktopApi {

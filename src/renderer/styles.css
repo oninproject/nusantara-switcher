@@ -2489,6 +2489,73 @@ code {
 button,.nav-pill,.card{transition:all .18s ease}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d4a017,#0f766e)}
 
-/* VPN per akun (Nusantara) */
-.vpn-per-akun { display:inline-flex; align-items:center; gap:6px; font-size:12px; }
-.vpn-select { width:auto; max-width:150px; padding:3px 6px; font-size:12px; }
+/* VPN per akun (Nusantara) — dropdown harus muat penuh di dalam kartu:
+   baris Atur+VPN mengisi lebar kartu, ikon-ikon turun ke baris bawah. */
+.acc-card { max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; }
+.acc-ops { flex-wrap: wrap; row-gap: 4px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.acc-ops > .btn { flex-shrink: 0; }
+.vpn-per-akun {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  flex: 1 1 110px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.vpn-per-akun > span { flex-shrink: 0; white-space: nowrap; }
+.vpn-select {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.acc-icon-ops {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.acc-ops .icon-op { flex-shrink: 0; }
+
+/* Elemen kartu lain: label/badge panjang tidak boleh keluar kartu */
+.acc-name { min-width: 0; flex: 1 1 auto; }
+.acc-meta-row { min-width: 0; }
+.badge, .acc-tag-pill {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact-expiry, .compact-warm-pill {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact-quota-text { min-width: 0; }
+.quota-row { gap: 8px; min-width: 0; }
+.quota-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quota-row > strong {
+  flex-shrink: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-err { overflow-wrap: anywhere; }
+.search-box { min-width: 0; }
+.search-input { min-width: 0; }
